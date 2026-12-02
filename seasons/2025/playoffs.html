@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2025 Playoffs | The Bois League</title>
+<link rel="stylesheet" href="/css/style.css">
+<style>
+.playoff-page{background:#0b1423;min-height:100vh;color:#f5f6f8}
+.playoff-container{max-width:1250px;margin:auto;padding:55px 24px 90px}
+.playoff-eyebrow{color:#e0b65c;font-weight:800;letter-spacing:2px;font-size:13px}
+.playoff-title{font-size:clamp(36px,5vw,56px);font-weight:900;margin:18px 0}
+.playoff-description{color:#b9c7d8;font-size:16px;line-height:1.7}
+.playoff-section{margin-top:55px}
+.playoff-section h2{font-size:28px;border-left:4px solid #e0b65c;padding-left:18px;margin-bottom:25px}
+.playoff-panel,.league-brackets{background:#192638;border:1px solid #33445c;border-radius:16px;padding:28px}
+.picture-header{display:flex;justify-content:space-between;gap:16px;padding-bottom:16px;margin-bottom:22px;border-bottom:1px solid #b99042;color:#e0b65c;font-size:12px;font-weight:800;letter-spacing:1px}
+.picture-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.picture-column h3,.eliminated-section h3{color:#e0b65c;font-size:12px;letter-spacing:1px;margin:0 0 14px}
+.picture-team{background:#223248;border:1px solid #354760;border-radius:10px;padding:15px;margin-bottom:12px;display:flex;flex-direction:column;gap:7px;transition:transform .2s,border-color .2s}
+.picture-team:hover{transform:translateY(-3px);border-color:#b99042}
+.picture-team strong{font-size:14px;line-height:1.4}
+.picture-team .record{color:#b9c7d8;font-size:14px}
+.picture-seed{color:#e0b65c;font-size:11px;font-weight:800;letter-spacing:1px}
+.bye-team{border-color:#b99042;background:#1a2739}
+.bye-team strong{font-size:18px}
+.picture-note,.bracket-footer{color:#95a6ba;font-size:12px;line-height:1.6;margin:22px 0 0}
+.playoff-clinch-label{align-self:flex-start;margin-top:6px;padding:6px 9px;border-radius:5px;background:rgba(75,190,125,.13);color:#80e0a5;border:1px solid rgba(75,190,125,.35);font-size:11px;font-weight:800}
+.playoff-race-label{align-self:flex-start;margin-top:5px;padding:5px 9px;border-radius:5px;background:rgba(224,182,92,.1);color:#e0b65c;font-size:11px;font-weight:800;letter-spacing:.4px}
+.playoff-path-detail{color:#b9c7d8;font-size:12px;line-height:1.5}
+.playoff-path-explanation{color:#95a6ba;font-size:12px;line-height:1.5}
+.eliminated-section{grid-column:1/-1;border-top:1px solid #35465f;padding-top:20px;margin-top:24px}
+.eliminated-section[hidden]{display:none}
+.eliminated-section h3{color:#ff9299}
+.eliminated-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.eliminated-team{background:#2b2028;border-color:#a34b54;opacity:.85}
+.eliminated-team .picture-seed{color:#ff7d86}
+.eliminated-team .playoff-race-label{background:rgba(255,90,100,.12);color:#ff9299}
+.league-brackets{margin:45px 0;color:#f4f6fb}
+.bracket-heading{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;padding-bottom:20px;border-bottom:1px solid #a8813d}
+.bracket-brand{color:#d6a84d;font-weight:800;font-size:13px;letter-spacing:1.2px}
+.bracket-heading h2{font-size:19px;margin:5px 0 0}
+.bracket-tabs{display:flex;flex-wrap:wrap;gap:8px}
+.bracket-tabs button{padding:10px 16px;border:1px solid #725b35;border-radius:24px;background:transparent;color:#d6a84d;cursor:pointer;font-weight:700}
+.bracket-tabs button.active{background:#d6a84d;color:#101b2b}
+.bracket-scroll{overflow-x:auto;padding:22px 0}
+.bracket-columns{display:grid;grid-template-columns:repeat(3,minmax(250px,1fr));gap:20px;min-width:790px}
+.bracket-round h3{color:#d6a84d;font-size:12px;letter-spacing:1px;text-align:center;margin:0 0 20px}
+.middle-round{padding-top:50px}.final-round{padding-top:95px}
+.bracket-match{background:#223248;border:1px solid #354960;border-radius:12px;padding:14px;margin-bottom:16px}
+.bracket-match-title{color:#94a6b9;font-size:10px;font-weight:800;letter-spacing:.5px;margin-bottom:10px}
+.bracket-team{display:flex;align-items:center;gap:8px;padding:10px 0;font-size:13px;font-weight:700;border-top:1px solid #34445a}
+.bracket-seed{color:#d6a84d;background:#34445a;padding:4px 6px;border-radius:4px;font-size:11px}
+.bracket-team-name{flex:1}.bracket-score{color:#a6b7ca}
+.bracket-bye{background:#242d3a;border:1px dashed #78613b;border-radius:8px;color:#e1b457;padding:12px;text-align:center;font-size:12px;font-weight:700}
+@media(max-width:900px){.picture-grid,.eliminated-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.picture-grid,.eliminated-grid{grid-template-columns:1fr}.picture-header{flex-direction:column}.playoff-container{padding:35px 16px 70px}.playoff-panel,.league-brackets{padding:16px}}
+</style>
+</head>
+<body class="playoff-page">
+<header class="site-header"><div class="nav-inner"><a href="/" class="site-logo">THE BOIS LEAGUE</a><nav class="nav-links"><a href="/">HOME</a><a href="/seasons/2025/" class="active">2025 SEASON</a><a href="/franchises.html">FRANCHISES</a><a href="/#history">LEAGUE HISTORY</a></nav></div></header>
+<main class="playoff-container">
+<div class="playoff-eyebrow">THE BOIS LEAGUE • SEASON TWO</div>
+<h1 class="playoff-title">2025 PLAYOFFS</h1>
+<p class="playoff-description">Six championship qualifiers. Two first-round byes. Four consolation teams. One league champion. Follow the race to the postseason and the road to the 2025 championship.</p>
+<section class="playoff-section"><h2>PLAYOFF PICTURE</h2><div class="playoff-panel" id="playoff-picture"><div class="picture-header"><span>THE BOIS LEAGUE</span><span>2025 PLAYOFF PICTURE</span></div>
+<div class="picture-grid"><div class="picture-column"><h3>FIRST-ROUND BYES</h3><div id="playoff-byes"></div></div><div class="picture-column"><h3>PLAYOFF QUALIFIERS</h3><div id="playoff-qualifiers"></div></div><div class="picture-column"><h3>IN THE HUNT</h3><div id="playoff-hunt"></div></div><div id="eliminatedSection" class="eliminated-section" hidden><h3>ELIMINATED FROM CHAMPIONSHIP CONTENTION</h3><div id="eliminatedContainer" class="eliminated-grid"></div></div></div>
+<p class="picture-note">Loading the 2025 standings and playoff scenarios…</p></div></section>
+<section class="league-brackets" id="playoff-brackets"><div class="bracket-heading"><div><div class="bracket-brand">THE BOIS LEAGUE HQ</div><h2>2025 PLAYOFF BRACKETS</h2></div><div class="bracket-tabs"><button class="active" data-bracket="championship">Championship Bracket</button><button data-bracket="consolation">Consolation Bracket</button></div></div>
+<div id="championship-bracket" class="bracket-scroll"><div class="bracket-columns"><div class="bracket-round"><h3>WEEK 15 · FIRST ROUND</h3><div id="champ-opening"></div><div class="bracket-bye" id="champ-bye"></div></div><div class="bracket-round middle-round"><h3>WEEK 16 · SEMIFINALS</h3><div id="champ-semis"></div></div><div class="bracket-round final-round"><h3>WEEK 17 · CHAMPIONSHIP</h3><div id="champ-final"></div></div></div></div>
+<div id="consolation-bracket" class="bracket-scroll" style="display:none"><div class="bracket-columns"><div class="bracket-round"><h3>WEEK 15 · FIRST ROUND</h3><div id="consol-opening"></div></div><div class="bracket-round middle-round"><h3>WEEK 16 · CONSOLATION FINAL</h3><div id="consol-final"></div><div id="consol-third"></div></div><div class="bracket-round final-round"><h3>WEEK 17</h3><div class="bracket-bye">Four-team consolation · No byes</div></div></div></div>
+<p class="bracket-footer">6-team championship · #1 and #2 first-round byes · 4-team consolation · No consolation byes</p></section>
+</main>
+<script>
+/* Set this to a Google Apps Script deployment that returns 2025 data.
+   The 2026 API must NOT be reused unless it supports historical seasons. */
+const PLAYOFF_API_BASE = "https://script.google.com/macros/s/AKfycbyowj7BeP1m_2Gf2r4j9hIPzruxjDIXnzVO-ibSMFrr-Z0P4aJvUkqF6ihiVdcz4JOYag/exec";
+const SEASON_YEAR = 2025;
+const TEAM_COUNT = 10;
+const PLAYOFF_TEAMS = 6;
+const BYE_TEAMS = 2;
+const REGULAR_SEASON_WEEKS = 14;
+const MAX_EXACT_GAMES = 15;
+const OFFICIAL_SEEDS_LOCKED = false;
+const OFFICIAL_2025_SEEDS = []; // Set all 10 abbreviations in final seed order, then enable lock.
+const apiUrl = type => PLAYOFF_API_BASE + "?type=" + encodeURIComponent(type) + "&season=" + SEASON_YEAR;
+const n = x => Number(x) || 0;
+const samePair = (a,b,c,d) => (a===c&&b===d)||(a===d&&b===c);
+const $ = id => document.getElementById(id);
+let currentSeeds = [];
+let bracketNames = {};
+let bracketRequest = 0;
+function esc(value) {return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);}
+function teamCard(team,seed,status,bye=false){
+ const card=document.createElement("div");card.className="picture-team"+(bye?" bye-team":"");
+ const seedTag=document.createElement("span");seedTag.className="picture-seed";seedTag.textContent=seed?"#"+seed+" SEED":"#"+(team.rank||"—")+" OVERALL";
+ const name=document.createElement("strong");name.textContent=team.name;
+ const record=document.createElement("span");record.className="record";record.textContent=n(team.wins)+"–"+n(team.losses);
+ card.append(seedTag,name,record);
+ if(status){let badgeText=status.bye?"Z · CLINCHED FIRST-ROUND BYE":status.playoffs?"X · CLINCHED PLAYOFFS":"";
+  if(badgeText){const badge=document.createElement("span");badge.className="playoff-clinch-label";badge.textContent=badgeText;card.append(badge);}}
+ return card;
+}
+/* Two-team H2H is evaluated from finalized results and hypothetical wins.
+   For multi-team ties and unresolved points tiebreaks, calculate both best
+   and worst possible orderings instead of claiming certainty. */
+function compare(a,b,wins,completed,hypothetical,mode,target){
+ if(wins[a.abbreviation]!==wins[b.abbreviation])return wins[b.abbreviation]-wins[a.abbreviation];
+ const all=[...completed,...hypothetical];let h2h=0;
+ for(const g of all){if(samePair(g.team1,g.team2,a.abbreviation,b.abbreviation)){
+  if(g.winner===a.abbreviation)h2h++;else if(g.winner===b.abbreviation)h2h--;}}
+ if(h2h)return -Math.sign(h2h);
+ if(a.abbreviation===target)return mode==="best"?-1:1;
+ if(b.abbreviation===target)return mode==="best"?1:-1;
+ return n(a.rank)-n(b.rank);
+}
+function standingsInScenario(teams,wins,completed,hypothetical,mode,target){
+ return [...teams].sort((a,b)=>compare(a,b,wins,completed,hypothetical,mode,target));
+}
+function calculateStatuses(teams,remaining,completed){
+ const result=Object.fromEntries(teams.map(t=>[t.abbreviation,{playoffs:false,bye:false,eliminated:false,byeAlive:true,controlsDestiny:null,exact:false}]));
+ if(remaining.length>MAX_EXACT_GAMES)return result;
+ const wins=Object.fromEntries(teams.map(t=>[t.abbreviation,n(t.wins)]));
+ const hypot=[];
+ const counts=Object.fromEntries(teams.map(t=>[t.abbreviation,{possible:false,guaranteed:true,byePossible:false,byeGuaranteed:true,winOutSeen:false,winOutGuaranteed:true}]));
+ function visit(i){
+  if(i<remaining.length){const g=remaining[i];for(const winner of [g.team1,g.team2]){
+   wins[winner]++;hypot.push({...g,winner});visit(i+1);hypot.pop();wins[winner]--;
+  }return;}
+  for(const t of teams){const c=counts[t.abbreviation];
+   const best=standingsInScenario(teams,wins,completed,hypot,"best",t.abbreviation).findIndex(x=>x.abbreviation===t.abbreviation);
+   const worst=standingsInScenario(teams,wins,completed,hypot,"worst",t.abbreviation).findIndex(x=>x.abbreviation===t.abbreviation);
+   c.possible ||= best<PLAYOFF_TEAMS;c.guaranteed &&= worst<PLAYOFF_TEAMS;
+   c.byePossible ||= best<BYE_TEAMS;c.byeGuaranteed &&= worst<BYE_TEAMS;
+   const wonOut=remaining.every(g=>g.team1!==t.abbreviation&&g.team2!==t.abbreviation||hypot.some(h=>h.week===g.week&&samePair(h.team1,h.team2,g.team1,g.team2)&&h.winner===t.abbreviation));
+   if(wonOut){c.winOutSeen=true;c.winOutGuaranteed &&= worst<PLAYOFF_TEAMS;}
+  }
+ }
+ visit(0);
+ for(const t of teams){const c=counts[t.abbreviation];result[t.abbreviation]={playoffs:c.guaranteed,bye:c.byeGuaranteed,eliminated:!c.possible,byeAlive:c.byePossible,controlsDestiny:c.winOutSeen&&c.winOutGuaranteed,exact:true};}
+ return result;
+}
+function validate(teams,remaining,completed){
+ if(teams.length!==TEAM_COUNT)throw Error("Expected 10 franchises; received "+teams.length);
+ const codes=new Set(teams.map(t=>t.abbreviation));if(codes.size!==TEAM_COUNT)throw Error("Duplicate or missing team abbreviations");
+ const left=Object.fromEntries(teams.map(t=>[t.abbreviation,0]));
+ for(const g of [...remaining,...completed])if(!codes.has(g.team1)||!codes.has(g.team2)||g.team1===g.team2)throw Error("Invalid matchup in schedule or results");
+ for(const g of remaining){left[g.team1]++;left[g.team2]++;}
+ for(const g of completed)if(g.winner!==g.team1&&g.winner!==g.team2)throw Error("Completed game has no valid winner");
+ for(const t of teams)if(n(t.wins)+n(t.losses)+left[t.abbreviation]!==REGULAR_SEASON_WEEKS)throw Error("Incomplete 2025 schedule or standings for "+t.abbreviation);
+ for(const g of remaining)if(completed.some(c=>n(c.week)===n(g.week)&&samePair(c.team1,c.team2,g.team1,g.team2)))throw Error("Game appears in both results and remaining schedule");
+}
+function renderPicture(teams,remaining,statuses){
+ let sorted=[...teams].sort((a,b)=>n(a.rank)-n(b.rank));
+ if(OFFICIAL_SEEDS_LOCKED){if(OFFICIAL_2025_SEEDS.length!==TEAM_COUNT||new Set(OFFICIAL_2025_SEEDS).size!==TEAM_COUNT||OFFICIAL_2025_SEEDS.some(c=>!teams.some(t=>t.abbreviation===c)))throw Error("Invalid locked 2025 seeds");sorted=OFFICIAL_2025_SEEDS.map(c=>teams.find(t=>t.abbreviation===c));}
+ currentSeeds=sorted.map(t=>t.abbreviation);bracketNames=Object.fromEntries(teams.map(t=>[t.abbreviation,t.name]));
+ for(const id of ["playoff-byes","playoff-qualifiers","playoff-hunt","eliminatedContainer"])$(id).replaceChildren();
+ $("eliminatedSection").hidden=true;
+ const left=Object.fromEntries(teams.map(t=>[t.abbreviation,0]));remaining.forEach(g=>{left[g.team1]++;left[g.team2]++;});
+ sorted.forEach((t,i)=>{
+  const status=statuses[t.abbreviation],card=teamCard(t,i<PLAYOFF_TEAMS?i+1:null,status,i<BYE_TEAMS);
+  if(i<BYE_TEAMS)$("playoff-byes").append(card);
+  else if(i<PLAYOFF_TEAMS)$("playoff-qualifiers").append(card);
+  else {
+   const label=document.createElement("span");label.className="playoff-race-label";
+   if(status.eliminated){card.classList.add("eliminated-team");card.querySelector(".picture-seed").textContent="ELIMINATED";label.textContent="ELIMINATED FROM CHAMPIONSHIP";$("eliminatedContainer").append(card);$("eliminatedSection").hidden=false;}
+   else {label.textContent=status.exact?(status.controlsDestiny?"CONTROLS OWN DESTINY":"NEEDS HELP TO QUALIFY"):"IN THE HUNT";$("playoff-hunt").append(card);
+    const detail=document.createElement("span");detail.className="playoff-path-detail";detail.textContent=left[t.abbreviation]+" regular-season game(s) remaining";card.append(detail);
+    if(status.exact){const explanation=document.createElement("span");explanation.className="playoff-path-explanation";explanation.textContent=status.controlsDestiny?"Winning every remaining matchup guarantees a top-six playoff berth.":"Winning out may still require other results or tiebreakers to go your way.";card.append(explanation);}}
+   card.append(label);
+  }
+ });
+ renderBrackets();loadActualPlayoffGames();
+}
+function seedCode(seed){return currentSeeds[seed-1]||null;}
+function bracketTeam(code,score){return {code,seed:code?currentSeeds.indexOf(code)+1:null,name:code?(bracketNames[code]||code):"TBD",score};}
+function bracketMatch(title,a,b){const teamHTML=t=>'<div class="bracket-team">'+(t.seed?'<span class="bracket-seed">'+t.seed+'</span>':'')+'<span class="bracket-team-name">'+esc(t.name)+'</span><span class="bracket-score">'+(t.score==null?'—':esc(Number(t.score).toFixed(2)))+'</span></div>';
+ return '<div class="bracket-match"><div class="bracket-match-title">'+esc(title)+'</div>'+teamHTML(a)+teamHTML(b)+'</div>';}
+function pair(title,a,b){return bracketMatch(title,bracketTeam(a),bracketTeam(b));}
+function renderBrackets(){
+ $("champ-opening").innerHTML=pair("MATCHUP #1 · #3 VS #6",seedCode(3),seedCode(6))+pair("MATCHUP #2 · #4 VS #5",seedCode(4),seedCode(5));
+ $("champ-bye").textContent="★ #1 ("+(bracketNames[seedCode(1)]||"TBD")+") and #2 ("+(bracketNames[seedCode(2)]||"TBD")+") — Byes to Semifinals";
+ $("champ-semis").innerHTML=pair("SEMIFINAL 1",seedCode(1),null)+pair("SEMIFINAL 2",seedCode(2),null);
+ $("champ-final").innerHTML=pair("🏆 CHAMPIONSHIP",null,null);
+ $("consol-opening").innerHTML=pair("CONSOLATION MATCH 1 · #7 VS #10",seedCode(7),seedCode(10))+pair("CONSOLATION MATCH 2 · #8 VS #9",seedCode(8),seedCode(9));
+ $("consol-final").innerHTML=pair("CONSOLATION FINAL",null,null);$("consol-third").innerHTML=pair("THIRD-PLACE MATCH (IF PLAYED)",null,null);
+}
+function findGame(games,a,b){return games.find(g=>a&&b&&samePair(g.team1,g.team2,a,b))||null;}
+function winner(g){return g?.completed&&g.winner?g.winner:null;}
+function showRound(id,pairs,titles,games){$(id).innerHTML=pairs.map((p,i)=>{const g=findGame(games,p[0],p[1])||games[i];return g?bracketMatch(titles[i],bracketTeam(g.team1,g.score1),bracketTeam(g.team2,g.score2)):pair(titles[i],p[0],p[1]);}).join("");}
+async function loadActualPlayoffGames(){const request=++bracketRequest;try{
+ const response=await fetch(apiUrl("playoff-results"),{cache:"no-store"});if(!response.ok)throw Error("Playoff results endpoint unavailable");
+ const data=await response.json();if(!data.success||!Array.isArray(data.games))throw Error("Invalid playoff results response");if(request!==bracketRequest)return;
+ const games=(bracket,week)=>data.games.filter(g=>g.bracket===bracket&&n(g.week)===week);
+ const c15=games("championship",15),c16=games("championship",16),c17=games("championship",17),s15=games("consolation",15),s16=games("consolation",16);
+ showRound("champ-opening",[[seedCode(3),seedCode(6)],[seedCode(4),seedCode(5)]],["MATCHUP #1","MATCHUP #2"],c15);
+ const adv=c15.map(winner).filter(Boolean);
+ let semi=[[seedCode(1),null],[seedCode(2),null]];
+ if(adv.length===2){const ordered=adv.sort((a,b)=>currentSeeds.indexOf(a)-currentSeeds.indexOf(b));semi=[[seedCode(1),ordered[1]],[seedCode(2),ordered[0]]];}
+ showRound("champ-semis",semi,["SEMIFINAL 1","SEMIFINAL 2"],c16);
+ const finalists=c16.map(winner).filter(Boolean);showRound("champ-final",[[finalists[0]||null,finalists[1]||null]],["🏆 CHAMPIONSHIP"],c17);
+ showRound("consol-opening",[[seedCode(7),seedCode(10)],[seedCode(8),seedCode(9)]],["CONSOLATION MATCH 1","CONSOLATION MATCH 2"],s15);
+ const conFinalists=s15.map(winner).filter(Boolean);showRound("consol-final",[[conFinalists[0]||null,conFinalists[1]||null]],["CONSOLATION FINAL"],s16);
+ const losers=s15.filter(winner).map(g=>g.loser||[g.team1,g.team2].find(c=>c!==g.winner));const third=s16.filter(g=>g.round==="third-place");
+ if(third.length)showRound("consol-third",[[losers[0]||null,losers[1]||null]],["THIRD-PLACE MATCH"],third);else $("consol-third").innerHTML="";
+ }catch(error){console.warn("2025 bracket results not loaded:",error.message);}}
+document.querySelectorAll(".bracket-tabs button").forEach(button=>button.addEventListener("click",()=>{
+ document.querySelectorAll(".bracket-tabs button").forEach(b=>b.classList.toggle("active",b===button));
+ const consolation=button.dataset.bracket==="consolation";$("championship-bracket").style.display=consolation?"none":"block";$("consolation-bracket").style.display=consolation?"block":"none";
+}));
+async function loadPlayoffStandings(){const note=document.querySelector(".picture-note");try{
+ const responses=await Promise.all(["standings","schedule","results"].map(type=>fetch(apiUrl(type),{cache:"no-store"})));
+ if(responses.some(r=>!r.ok))throw Error("Could not reach the 2025 Google Sheets API");
+ const [standings,schedule,results]=await Promise.all(responses.map(r=>r.json()));
+ if(!standings.success||!Array.isArray(standings.teams)||!schedule.success||!Array.isArray(schedule.games)||!results.success||!Array.isArray(results.games))throw Error("Invalid 2025 API response");
+ const teams=standings.teams.map(t=>({...t,abbreviation:String(t.abbreviation||"").trim()}));validate(teams,schedule.games,results.games);
+ const statuses=calculateStatuses(teams,schedule.games,results.games);renderPicture(teams,schedule.games,statuses);
+ note.textContent="2025 playoff picture · Top six qualify · #1 and #2 receive first-round byes · Bottom four enter consolation. "+(schedule.games.length<=MAX_EXACT_GAMES?"Mathematical clinching and elimination evaluated conservatively against remaining matchups.":"Projected positions shown; exact clinching calculations begin with 15 or fewer matchups remaining.");
+ }catch(error){console.error("2025 playoffs:",error);note.textContent="Unable to load 2025 playoff data: "+error.message+". Confirm that the API returns 2025 standings, schedule and results.";}}
+renderBrackets();loadPlayoffStandings();
+</script>
+</body>
+</html>
