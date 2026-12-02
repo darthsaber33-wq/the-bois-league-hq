@@ -247,7 +247,11 @@
   }
 }
 
-  </style>
+  
+/* Additional playoff-path details; original 2026 styling is unchanged. */
+.playoff-path-detail { color: #b9c7d8; font-size: 11px; line-height: 1.5; }
+.playoff-path-explanation { color: #e1b457; font-size: 12px; line-height: 1.5; }
+</style>
 </head>
 
 <body class="playoff-page">
@@ -952,7 +956,7 @@ async function loadActualPlayoffGames() {
       });
     });
   renderBrackets();
-window.addEventListener("load", loadLiveBracketSeeds);
+// Standings loader below updates brackets once the sheet data is ready.
 })();
 </script>
 
@@ -960,498 +964,333 @@ window.addEventListener("load", loadLiveBracketSeeds);
   </main>
 
 <script>
-  const PLAYOFF_STANDINGS_API =
-    "https://script.google.com/macros/s/" +
-    "AKfycbyowj7BeP1m_2Gf2r4j9hIPzru xjDIXnzVO-ibSMFrr-Z0P4aJvUkqF6ihiVdcz4JOYag".replace(" ", "") +
-    "/exec?type=standings";
+/* ============================================================
+   THE BOIS LEAGUE — 2026 PLAYOFF PICTURE
+   12 teams / 4 divisions of 3 / 4 automatic berths / 3 wildcards
+   Seven seeds ranked league-wide; #1 earns championship bye.
+   Data source: existing Google Apps Script endpoints.
+   All scores are finalized before they are entered into the sheet.
+   ============================================================ */
+const PLAYOFF_STANDINGS_API =
+  "https://script.google.com/macros/s/" +
+  "AKfycbyowj7BeP1m_2Gf2r4j9hIPzru xjDIXnzVO-ibSMFrr-Z0P4aJvUkqF6ihiVdcz4JOYag".replace(" ", "") +
+  "/exec?type=standings";
 
+const SEASON_YEAR = 2026;
+const REGULAR_SEASON_WEEKS = 14;
+const PLAYOFF_TEAMS = 7;
+const WILDCARD_SLOTS = 3;
+const MAX_EXACT_GAMES = 15; // up to 32,768 full-season outcomes
 
-function makePlayoffCard(team, seed, isBye = false, clinch = null) {
+const apiUrl = type => PLAYOFF_STANDINGS_API.replace("type=standings", "type=" + type);
+const number = x => Number(x) || 0;
+const codeOf = t => String(t.abbreviation || "").trim();
+const samePair = (a,b,c,d) => (a===c && b===d)||(a===d && b===c);
+
+function makePlayoffCard(team, seed, isBye = false, status = null) {
   const card = document.createElement("div");
   card.className = "picture-team" + (isBye ? " bye-team" : "");
-
   const seedLabel = document.createElement("span");
   seedLabel.className = "picture-seed";
-  seedLabel.textContent = seed
-    ? "#" + seed + " SEED"
-    : "#" + team.rank + " OVERALL";
-
+  seedLabel.textContent = seed ? "#" + seed + " SEED" : "#" + (team.rank || "—") + " OVERALL";
   const name = document.createElement("strong");
   name.textContent = team.name;
-
   const record = document.createElement("span");
-  record.textContent = team.wins + "–" + team.losses;
-
+  record.textContent = number(team.wins) + "–" + number(team.losses);
   card.append(seedLabel, name, record);
-
-  if (clinch) {
-    let status = "";
-
-    if (clinch.clinchedFirstSeed) {
-      status = "Z · CLINCHED #1 SEED";
-    } else if (clinch.clinchedDivision) {
-      status = "Y · CLINCHED DIVISION";
-    } else if (clinch.clinchedPlayoffs) {
-      status = "X · CLINCHED PLAYOFFS";
-    }
-
-    if (status) {
+  if (status) {
+    let label = "";
+    if (status.firstSeed) label = "Z · CLINCHED #1 SEED";
+    else if (status.division) label = "Y · CLINCHED DIVISION";
+    else if (status.playoffs) label = "X · CLINCHED PLAYOFFS";
+    if (label) {
       const badge = document.createElement("span");
       badge.className = "playoff-clinch-label";
-      badge.textContent = status;
+      badge.textContent = label;
       card.appendChild(badge);
     }
   }
-
   return card;
 }
 
-
-function checkDivisionPath(team, teams, remainingGames) {
-  const divisionTeams = teams.filter(
-    t => t.division === team.division
-  );
-
-  const divisionCodes = new Set(
-    divisionTeams.map(t => t.abbreviation)
-  );
-
-  // Only games involving a team in this division can
-  // change the final standings of this division.
-  const relevantGames = remainingGames.filter(
-    g =>
-      divisionCodes.has(g.team1) ||
-      divisionCodes.has(g.team2)
-  );
-
-  // Give the team being tested every possible win.
-  const otherGames = relevantGames.filter(
-    g => g.team1 !== team.abbreviation &&
-         g.team2 !== team.abbreviation
-  );
-
-  const baseWins = Object.fromEntries(
-    divisionTeams.map(t => [
-      t.abbreviation,
-      t.wins + relevantGames.filter(
-        g => g.team1 === t.abbreviation ||
-             g.team2 === t.abbreviation
-      ).filter(g =>
-        g.team1 === team.abbreviation ||
-        g.team2 === team.abbreviation
-      ).length * (t.abbreviation === team.abbreviation ? 1 : 0)
-    ])
-  );
-
-  const possibleOutcomes = Math.pow(2, otherGames.length);
-
-  for (let mask = 0; mask < possibleOutcomes; mask++) {
-    const wins = { ...baseWins };
-
-    for (let i = 0; i < otherGames.length; i++) {
-      const game = otherGames[i];
-      const winner = (mask & (1 << i))
-        ? game.team1
-        : game.team2;
-
-      if (divisionCodes.has(winner)) {
-        wins[winner]++;
-      }
-    }
-
-    const targetWins = wins[team.abbreviation];
-
-    const canFinishFirst = divisionTeams.every(
-      opponent =>
-        opponent.abbreviation === team.abbreviation ||
-        targetWins >= wins[opponent.abbreviation]
-    );
-
-    if (canFinishFirst) return true;
+/* Head-to-head: only settle two-team ties where the relevant games
+   are finished. Multi-team Fantrax H2H is left unresolved unless
+   its complete comparison can be proven. Unknown future PF/PA never
+   becomes an invented tiebreak victory. */
+function pairHeadToHead(a, b, completed, hypothetical) {
+  let aw = 0, bw = 0;
+  for (const g of [...completed, ...hypothetical]) {
+    if (!samePair(g.team1, g.team2, a, b)) continue;
+    if (g.winner === a) aw++;
+    else if (g.winner === b) bw++;
   }
-
-  return false;
+  return Math.sign(aw - bw);
 }
-
-function calculatePlayoffPossibilities(teams, remainingGames) {
-  const gamesRemaining = new Map();
-
-  for (const team of teams) {
-    gamesRemaining.set(team.abbreviation, 0);
-  }
-
-  for (const game of remainingGames) {
-    gamesRemaining.set(
-      game.team1,
-      (gamesRemaining.get(game.team1) || 0) + 1
-    );
-
-    gamesRemaining.set(
-      game.team2,
-      (gamesRemaining.get(game.team2) || 0) + 1
-    );
-  }
-
-  return teams.map(team => {
-    const remaining = gamesRemaining.get(team.abbreviation) || 0;
-
-    return {
-      abbreviation: team.abbreviation,
-      name: team.name,
-      division: team.division,
-      wins: team.wins,
-      losses: team.losses,
-      remaining: remaining,
-      maximumWins: team.wins + remaining
-    };
-  });
-}
-
-function calculatePlayoffClinches(teams, remainingGames) {
-  const remainingByTeam = new Map();
-
-  teams.forEach(team => {
-    remainingByTeam.set(team.abbreviation, 0);
-  });
-
-  remainingGames.forEach(game => {
-    remainingByTeam.set(
-      game.team1,
-      (remainingByTeam.get(game.team1) || 0) + 1
-    );
-
-    remainingByTeam.set(
-      game.team2,
-      (remainingByTeam.get(game.team2) || 0) + 1
-    );
-  });
-
-  const maxWins = team =>
-    team.wins +
-    (remainingByTeam.get(team.abbreviation) || 0);
-
-  return teams.map(team => {
-    const opponents = teams.filter(
-      other => other.abbreviation !== team.abbreviation
-    );
-
-    const divisionOpponents = opponents.filter(
-      other => other.division === team.division
-    );
-
-    // Division is clinched when no rival can tie or pass.
-    const clinchedDivision = divisionOpponents.every(
-      other => team.wins > maxWins(other)
-    );
-
-    // Overall #1 seed is clinched when nobody can tie or pass.
-    const clinchedFirstSeed = opponents.every(
-      other => team.wins > maxWins(other)
-    );
-
-    // Conservative playoff berth check:
-    // If fewer than seven other teams can tie or pass
-    // this team's current wins, it cannot fall outside
-    // the seven-team playoff field.
-    const teamsThatCanCatch = opponents.filter(
-      other => maxWins(other) >= team.wins
-    ).length;
-
-    const clinchedPlayoffs =
-      clinchedDivision || teamsThatCanCatch < 7;
-
-    return {
-      abbreviation: team.abbreviation,
-      clinchedDivision,
-      clinchedPlayoffs,
-      clinchedFirstSeed
-    };
-  });
-}
-
-async function loadPlayoffStandings() {
-  const note = document.querySelector(".picture-note");
-
-  try {
-    const scheduleApi = PLAYOFF_STANDINGS_API.replace(
-  "type=standings",
-  "type=schedule"
-);
-
-const resultsApi = PLAYOFF_STANDINGS_API.replace(
-  "type=standings",
-  "type=results"
-);
-
-const [response, scheduleResponse, resultsResponse] =
-  await Promise.all([
-    fetch(PLAYOFF_STANDINGS_API),
-    fetch(scheduleApi),
-    fetch(resultsApi)
-  ]);
-
-if (!resultsResponse.ok) {
-  throw new Error("Results API request failed");
-}
-
-if (!scheduleResponse.ok) {
-  throw new Error("Schedule API request failed");
-}
-    if (!response.ok) throw new Error("API request failed");
-
-    const data = await response.json();
-    const scheduleData = await scheduleResponse.json();
-
-if (
-  !scheduleData.success ||
-  !Array.isArray(scheduleData.games)
-) {
-  throw new Error("Invalid schedule data");
-}
-
-const remainingGames = scheduleData.games;
-const resultsData = await resultsResponse.json();
-
-if (
-  !resultsData.success ||
-  !Array.isArray(resultsData.games)
-) {
-  throw new Error("Invalid completed results data");
-}
-
-const completedGames = resultsData.games;
-
-console.log(
-  "Completed regular-season games loaded:",
-  completedGames.length
-);
-console.log(
-  "Remaining regular-season games loaded:",
-  remainingGames.length
-);
-    if (!data.success || !Array.isArray(data.teams)) {
-      throw new Error("Invalid standings data");
-    }
-
-    const teams = [...data.teams].sort((a, b) => a.rank - b.rank);
-    const playoffPossibilities = calculatePlayoffPossibilities(
-  teams,
-  remainingGames
-);
-
-const playoffClinches = calculatePlayoffClinches(
-  teams,
-  remainingGames
-);
-
-const clinchesByTeam = new Map(
-  playoffClinches.map(team => [
-    team.abbreviation,
-    team
-  ])
-);
-
-console.table(playoffClinches);
-
-console.table(playoffPossibilities);
-    const divisionPossibilities = playoffPossibilities.map(team => {
-  const divisionOpponents = playoffPossibilities.filter(
-    opponent =>
-      opponent.division === team.division &&
-      opponent.abbreviation !== team.abbreviation
-  );
-
-  const highestOpponentWins = Math.max(
-    ...divisionOpponents.map(opponent => opponent.wins)
-  );
-
-  return {
-    team: team.name,
-    division: team.division,
-    maximumWins: team.maximumWins,
-    currentDivisionLeaderWins: highestOpponentWins,
-    divisionStillPossible:
-      team.maximumWins >= highestOpponentWins
-  };
-});
-
-console.table(divisionPossibilities);
-    const scheduleAwareDivisions = teams.map(team => ({
-  team: team.name,
-  division: team.division,
-  divisionPathExists: checkDivisionPath(
-    team,
-    teams,
-    remainingGames
-  )
-}));
-
-console.table(scheduleAwareDivisions);
-    // Each division's highest-ranked team qualifies automatically.
-    const divisionLeaders = new Map();
-
-    for (const team of teams) {
-      if (!divisionLeaders.has(team.division)) {
-        divisionLeaders.set(team.division, team);
-      }
-    }
-
-    const leaders = [...divisionLeaders.values()];
-    const leaderCodes = new Set(leaders.map(t => t.abbreviation));
-
-    // The three best non-division leaders receive wild cards.
-    const wildcards = teams
-      .filter(t => !leaderCodes.has(t.abbreviation))
-      .slice(0, 3);
-
-    // Division leaders and wild cards make up the seven qualifiers.
-    const qualifiers = [...leaders, ...wildcards]
-      .sort((a, b) => a.rank - b.rank);
-    const consolationTeams = teams.filter(
-  team => !qualifiers.some(
-    qualifier => qualifier.abbreviation === team.abbreviation
-  )
-);
-
-window.updatePlayoffBrackets(
-  [...qualifiers, ...consolationTeams],
-  teams
-);
-    const qualifierCodes = new Set(
-      qualifiers.map(t => t.abbreviation)
-    );
-
-    const hunt = teams.filter(
-      t => !qualifierCodes.has(t.abbreviation)
-    );
-
-    const byeContainer = document.getElementById("playoff-bye");
-    const leadersContainer = document.getElementById(
-      "playoff-division-leaders"
-    );
-    const wildcardsContainer = document.getElementById(
-      "playoff-wildcards"
-    );
-    const huntContainer = document.getElementById("playoff-hunt");
-
-    byeContainer.replaceChildren();
-    leadersContainer.replaceChildren();
-    wildcardsContainer.replaceChildren();
-    huntContainer.replaceChildren();
-
-document.getElementById("eliminatedContainer").replaceChildren();
-document.getElementById("eliminatedSection").hidden = true;
-
- 
-qualifiers.forEach((team, index) => {
-  const seed = index + 1;
-  const clinch = clinchesByTeam.get(team.abbreviation);
-
-  if (seed === 1) {
-    byeContainer.appendChild(
-      makePlayoffCard(team, seed, true, clinch)
-    );
-  } else if (leaderCodes.has(team.abbreviation)) {
-    leadersContainer.appendChild(
-      makePlayoffCard(team, seed, false, clinch)
-    );
+function compareTie(a, b, state, completed, hypothetical, mode, target, tieGroupSize) {
+  // Return negative when a should rank ahead of b.
+  // Treat multi-team head-to-head as unresolved unless Fantrax
+  // exposes an official final ranking.
+  if (tieGroupSize === 2) {
+    const h2h = pairHeadToHead(a.abbreviation, b.abbreviation, completed, hypothetical);
+    if (h2h) return -h2h;
   } else {
-    wildcardsContainer.appendChild(
-      makePlayoffCard(team, seed, false, clinch)
-    );
+    // A multi-team head-to-head mini-table can outrank division record.
+    // Until that exact mini-table is implemented, do not assert a result
+    // against the team under evaluation.
+    if (a.abbreviation === target) return mode === "optimistic" ? -1 : 1;
+    if (b.abbreviation === target) return mode === "optimistic" ? 1 : -1;
   }
-});
-   
-
-    
-
-
-const finalWildcard = wildcards[wildcards.length - 1];
-
-// Look up how many regular-season games each team has left.
-const remainingByTeam = new Map(
-  playoffPossibilities.map(team => [
-    team.abbreviation,
-    team.remaining
-  ])
-);
-
-function calculateGB(leader, challenger) {
-  if (!leader) return Infinity;
-
-  return Math.max(0, (
-    (leader.wins - challenger.wins) +
-    (challenger.losses - leader.losses)
-  ) / 2);
-}
-
-hunt.forEach(team => {
-  const card = makePlayoffCard(team, null);
-  const divisionLeader = divisionLeaders.get(team.division);
-
-  const wildcardGB = calculateGB(finalWildcard, team);
-  const divisionGB = calculateGB(divisionLeader, team);
-
-  const gamesLeft = remainingByTeam.get(team.abbreviation) ?? 0;
-
-  // Basic elimination rule: both routes must be out of reach.
-  const eliminated =
-    wildcardGB > gamesLeft &&
-    divisionGB > gamesLeft;
-
-  const useDivision = divisionGB < wildcardGB;
-  const gamesBack = useDivision ? divisionGB : wildcardGB;
-  const route = useDivision ? "DIVISION" : "WILD CARD";
-
-  const seedLabel = card.querySelector(".picture-seed");
-  seedLabel.textContent = eliminated
-    ? "ELIMINATED"
-    : "PLAYOFF CONTENDER";
-
-  const raceLabel = document.createElement("span");
-  raceLabel.className = "playoff-race-label";
-
-  raceLabel.textContent =
-    gamesBack.toFixed(1) + " GB • " +
-    route + " • " + gamesLeft + " LEFT";
-
-  if (eliminated) {
-    card.classList.add("eliminated-team");
-    raceLabel.textContent = "ELIMINATED • " +
-      gamesBack.toFixed(1) + " GB • " +
-      gamesLeft + " LEFT";
+  const divDiff = state[b.abbreviation].divisionWins / Math.max(1,state[b.abbreviation].divisionGames)
+    - state[a.abbreviation].divisionWins / Math.max(1,state[a.abbreviation].divisionGames);
+  // Fantrax's "best division record" is W-L; all teams play four
+  // division games by season end. Only compare at equal games played.
+  if (state[a.abbreviation].divisionGames === state[b.abbreviation].divisionGames && divDiff) return Math.sign(divDiff);
+  // PF and PA are only final when both teams have no future games.
+  if (!state[a.abbreviation].remaining && !state[b.abbreviation].remaining) {
+    const pf = number(b.pointsFor) - number(a.pointsFor);
+    if (pf) return Math.sign(pf);
+    const pa = number(a.pointsAgainst) - number(b.pointsAgainst);
+    if (pa) return Math.sign(pa);
   }
-
-card.appendChild(raceLabel);
-
-if (eliminated) {
-  document.getElementById("eliminatedContainer").appendChild(card);
-  document.getElementById("eliminatedSection").hidden = false;
-} else {
-  huntContainer.appendChild(card);
+  // Unknown tie: resolve in target's favor for optimistic analysis,
+  // against target for pessimistic analysis. Never falsely certify.
+  if (a.abbreviation === target) return mode === "optimistic" ? -1 : 1;
+  if (b.abbreviation === target) return mode === "optimistic" ? 1 : -1;
+  return a.abbreviation.localeCompare(b.abbreviation);
 }
-
- 
-});
-
-
-
-
-    note.textContent =
-      "Live playoff projections • " +
-      data.teams.length +
-      " franchises • Division winners qualify automatically • " +
-      "Top seed receives a first-round bye.";
-  } catch (error) {
-    console.error("Playoff standings error:", error);
-    note.textContent = "Unable to load live playoff standings.";
+function rankTeams(teams, state, completed, hypothetical, mode, target) {
+  const groups = new Map();
+  for (const t of teams) {
+    const wins = state[t.abbreviation].wins;
+    if (!groups.has(wins)) groups.set(wins, []);
+    groups.get(wins).push(t);
+  }
+  return [...groups.keys()].sort((a,b)=>b-a).flatMap(wins => {
+    const group = groups.get(wins);
+    // Uncertain multi-team ties should be conservatively treated.
+    return group.sort((a,b)=>compareTie(a,b,state,completed,hypothetical,mode,target,group.length));
+  });
+}
+function createState(teams, remaining) {
+  const state = Object.fromEntries(teams.map(t => [t.abbreviation, {
+    wins:number(t.wins), losses:number(t.losses), divisionWins:0,
+    divisionLosses:0, divisionGames:0, remaining:0
+  }]));
+  remaining.forEach(g => {state[g.team1].remaining++;state[g.team2].remaining++;});
+  return state;
+}
+function fillDivisionRecords(state, teams, completed) {
+  const division = Object.fromEntries(teams.map(t=>[t.abbreviation,t.division]));
+  for (const g of completed) {
+    if (division[g.team1] !== division[g.team2]) continue;
+    state[g.team1].divisionGames++;
+    state[g.team2].divisionGames++;
+    if (g.winner === g.team1) {state[g.team1].divisionWins++;state[g.team2].divisionLosses++;}
+    else if (g.winner === g.team2) {state[g.team2].divisionWins++;state[g.team1].divisionLosses++;}
   }
 }
+function applyResult(state, game, winner, divisions, hypothetical) {
+  const loser = winner === game.team1 ? game.team2 : game.team1;
+  state[winner].wins++; state[loser].losses++;
+  state[winner].remaining--; state[loser].remaining--;
+  if (divisions[winner] === divisions[loser]) {
+    state[winner].divisionWins++;state[loser].divisionLosses++;
+    state[winner].divisionGames++;state[loser].divisionGames++;
+  }
+  hypothetical.push({team1:game.team1,team2:game.team2,winner});
+}
+function undoResult(state, game, winner, divisions, hypothetical) {
+  const loser = winner === game.team1 ? game.team2 : game.team1;
+  state[winner].wins--; state[loser].losses--;
+  state[winner].remaining++; state[loser].remaining++;
+  if (divisions[winner] === divisions[loser]) {
+    state[winner].divisionWins--;state[loser].divisionLosses--;
+    state[winner].divisionGames--;state[loser].divisionGames--;
+  }
+  hypothetical.pop();
+}
+function outcomeFor(teams, state, completed, hypothetical, mode, target) {
+  const divisions = [...new Set(teams.map(t=>t.division))];
+  const champions = divisions.map(d => rankTeams(teams.filter(t=>t.division===d),state,completed,hypothetical,mode,target)[0]);
+  const champCodes = new Set(champions.map(t=>t.abbreviation));
+  const wildcards = rankTeams(teams.filter(t=>!champCodes.has(t.abbreviation)),state,completed,hypothetical,mode,target).slice(0,WILDCARD_SLOTS);
+  const qualifiers = rankTeams([...champions,...wildcards],state,completed,hypothetical,mode,target);
+  return {division:champCodes.has(target), wildcard:wildcards.some(t=>t.abbreviation===target), playoffs:qualifiers.some(t=>t.abbreviation===target),firstSeed:qualifiers[0]?.abbreviation===target};
+}
 
-  
+/* Exhaustive late-season scenario engine.
+   For each team, evaluate both favorable and unfavorable unresolved
+   ties across every legal remaining W/L combination. */
+function calculateStatuses(teams, remaining, completed) {
+  const result = Object.fromEntries(teams.map(t=>[t.abbreviation,{
+    division:false, playoffs:false, firstSeed:false,
+    eliminated:false, divisionAlive:true, wildcardAlive:true, byeAlive:true, controlsDestiny:null, exact:false
+  }]));
+  if (remaining.length > MAX_EXACT_GAMES) return result;
+  const divisions = Object.fromEntries(teams.map(t=>[t.abbreviation,t.division]));
+  const state = createState(teams,remaining);
+  fillDivisionRecords(state,teams,completed);
+  const hypothetical=[];
+  const counts = Object.fromEntries(teams.map(t=>[t.abbreviation,{
+    possibleDivision:false, guaranteedDivision:true,
+    possiblePlayoffs:false, guaranteedPlayoffs:true,
+    possibleBye:false, guaranteedBye:true, possibleWildcard:false, winOutGuaranteed:true, winOutSeen:false
+  }]));
+  function visit(i) {
+    if (i < remaining.length) {
+      const g=remaining[i];
+      for (const winner of [g.team1,g.team2]) {
+        applyResult(state,g,winner,divisions,hypothetical);
+        visit(i+1);
+        undoResult(state,g,winner,divisions,hypothetical);
+      }
+      return;
+    }
+    for (const t of teams) {
+      const c=counts[t.abbreviation];
+      const best=outcomeFor(teams,state,completed,hypothetical,"optimistic",t.abbreviation);
+      const worst=outcomeFor(teams,state,completed,hypothetical,"pessimistic",t.abbreviation);
+      c.possibleDivision ||= best.division;
+      c.guaranteedDivision &&= worst.division;
+      c.possiblePlayoffs ||= best.playoffs;
+      c.guaranteedPlayoffs &&= worst.playoffs;
+      c.possibleBye ||= best.firstSeed;
+      c.guaranteedBye &&= worst.firstSeed;
+      c.possibleWildcard ||= best.wildcard;
+      // A team controls its destiny if winning every remaining game
+      // guarantees a championship berth, regardless of other outcomes.
+      const teamGames = remaining.filter(g=>g.team1===t.abbreviation||g.team2===t.abbreviation);
+      const wonOut = teamGames.every(g=>hypothetical.some(h=>h.team1===g.team1&&h.team2===g.team2&&h.winner===t.abbreviation));
+      if (wonOut) { c.winOutSeen=true; c.winOutGuaranteed &&= worst.playoffs; }
+    }
+  }
+  visit(0);
+  for (const t of teams) {
+    const c=counts[t.abbreviation];
+    result[t.abbreviation]={
+      division:c.guaranteedDivision,
+      playoffs:c.guaranteedPlayoffs,
+      firstSeed:c.guaranteedBye,
+      eliminated:!c.possiblePlayoffs,
+      divisionAlive:c.possibleDivision,
+      wildcardAlive:c.possibleWildcard,
+      controlsDestiny:c.winOutSeen && c.winOutGuaranteed,
+      byeAlive:c.possibleBye,
+      exact:true
+    };
+  }
+  return result;
+}
 
-  loadPlayoffStandings();
+function validateData(teams, completed, remaining) {
+  if (teams.length !== 12) throw new Error("Expected 12 franchises; received " + teams.length);
+  const codes = new Set(teams.map(codeOf));
+  if (codes.size !== 12) throw new Error("Missing or duplicate franchise abbreviations");
+  const divisionCounts = {};
+  for (const t of teams) divisionCounts[t.division]=(divisionCounts[t.division]||0)+1;
+  if (Object.keys(divisionCounts).length!==4 || Object.values(divisionCounts).some(n=>n!==3))
+    throw new Error("2026 divisions must contain exactly 3 teams each across 4 divisions");
+  for (const g of [...completed,...remaining]) {
+    if (!codes.has(g.team1)||!codes.has(g.team2)||g.team1===g.team2)
+      throw new Error("Schedule contains an invalid franchise matchup");
+  }
+  for (const g of completed) {
+    if (g.winner!==g.team1 && g.winner!==g.team2)
+      throw new Error("A completed result has no valid winner");
+  }
+  const remainingCounts = Object.fromEntries(teams.map(t=>[t.abbreviation,0]));
+  remaining.forEach(g=>{remainingCounts[g.team1]++;remainingCounts[g.team2]++;});
+  for (const t of teams) {
+    if (number(t.wins)+number(t.losses)+remainingCounts[t.abbreviation]!==REGULAR_SEASON_WEEKS)
+      throw new Error("Incomplete or inconsistent schedule/standings for " + t.abbreviation);
+  }
+  // All games in completed results must not also appear as remaining.
+  // Repeated opponents in different weeks are valid; compare week too.
+  for (const g of remaining) if (completed.some(c=>Number(c.week)===Number(g.week)&&samePair(c.team1,c.team2,g.team1,g.team2)))
+    throw new Error("A completed matchup also appears on the remaining schedule");
+}
+function standingsProjection(teams) {
+  const sorted=[...teams].sort((a,b)=>number(a.rank)-number(b.rank));
+  const leaders=new Map();
+  for (const t of sorted) if (!leaders.has(t.division)) leaders.set(t.division,t);
+  const leaderCodes=new Set([...leaders.values()].map(t=>t.abbreviation));
+  const wildcards=sorted.filter(t=>!leaderCodes.has(t.abbreviation)).slice(0,WILDCARD_SLOTS);
+  const qualifiers=[...leaders.values(),...wildcards].sort((a,b)=>number(a.rank)-number(b.rank));
+  const qualifierCodes=new Set(qualifiers.map(t=>t.abbreviation));
+  return {qualifiers,leaderCodes,wildcards,hunt:sorted.filter(t=>!qualifierCodes.has(t.abbreviation))};
+}
+function renderPicture(teams, remaining, completed, statuses) {
+  const {qualifiers,leaderCodes,hunt}=standingsProjection(teams);
+  const containers={bye:document.getElementById("playoff-bye"),leaders:document.getElementById("playoff-division-leaders"),wild:document.getElementById("playoff-wildcards"),hunt:document.getElementById("playoff-hunt"),eliminated:document.getElementById("eliminatedContainer")};
+  Object.values(containers).forEach(c=>c.replaceChildren());
+  const eliminatedSection=document.getElementById("eliminatedSection");
+  eliminatedSection.hidden=true;
+  qualifiers.forEach((t,i)=>{
+    const card=makePlayoffCard(t,i+1,i===0,statuses[t.abbreviation]);
+    (i===0?containers.bye:leaderCodes.has(t.abbreviation)?containers.leaders:containers.wild).appendChild(card);
+  });
+  const remainingCounts=Object.fromEntries(teams.map(t=>[t.abbreviation,0]));
+  remaining.forEach(g=>{remainingCounts[g.team1]++;remainingCounts[g.team2]++;});
+  for (const t of hunt) {
+    const s=statuses[t.abbreviation];
+    const card=makePlayoffCard(t,null,false,s);
+    const label=document.createElement("span");
+    label.className="playoff-race-label";
+    if (s.eliminated) {
+      card.classList.add("eliminated-team");
+      card.querySelector(".picture-seed").textContent="ELIMINATED";
+      label.textContent="ELIMINATED FROM CHAMPIONSHIP";
+      containers.eliminated.appendChild(card);
+      eliminatedSection.hidden=false;
+    } else {
+      label.textContent=s.exact ? (s.controlsDestiny ? "CONTROLS OWN DESTINY" : "NEEDS HELP TO QUALIFY") : "IN THE HUNT";
+      containers.hunt.appendChild(card);
+      if (s.exact) {
+        const detail=document.createElement("span");
+        detail.className="playoff-path-detail";
+        const routes=[];
+        if (s.divisionAlive) routes.push("Division title possible");
+        if (s.wildcardAlive) routes.push("Wildcard possible");
+        detail.textContent=(routes.join(" · ")||"Qualification path remains")+" · "+remainingCounts[t.abbreviation]+" game(s) left";
+        card.appendChild(detail);
+        const explanation=document.createElement("span");
+        explanation.className="playoff-path-explanation";
+        explanation.textContent=s.controlsDestiny
+          ? "Winning every remaining matchup guarantees a championship berth."
+          : "Even winning every remaining matchup may require help from other results or tiebreakers.";
+        card.appendChild(explanation);
+      }
+    }
+    card.appendChild(label);
+  }
+  // The bracket expects all 12 teams in projected final seed order.
+  window.updatePlayoffBrackets([...qualifiers,...hunt],teams);
+}
+async function loadPlayoffStandings() {
+  const note=document.querySelector(".picture-note");
+  try {
+    const responses=await Promise.all(["standings","schedule","results"].map(t=>fetch(apiUrl(t),{cache:"no-store"})));
+    if (responses.some(r=>!r.ok)) throw new Error("Unable to reach one or more Google Sheets endpoints");
+    const [standingsData,scheduleData,resultsData]=await Promise.all(responses.map(r=>r.json()));
+    if (!standingsData.success||!Array.isArray(standingsData.teams)||!scheduleData.success||!Array.isArray(scheduleData.games)||!resultsData.success||!Array.isArray(resultsData.games))
+      throw new Error("Unexpected Google Sheets API response");
+    const teams=standingsData.teams.map(t=>({...t,abbreviation:codeOf(t)}));
+    const remaining=scheduleData.games;
+    const completed=resultsData.games;
+    validateData(teams,completed,remaining);
+    const statuses=calculateStatuses(teams,remaining,completed);
+    renderPicture(teams,remaining,completed,statuses);
+    const exact=remaining.length<=MAX_EXACT_GAMES;
+    note.textContent="2026 playoff picture · 4 division champions + 3 wildcards · #1 seed receives a bye. " +
+      (exact ? "Mathematical clinching and elimination checked against remaining results; unresolved points-based ties treated conservatively." :
+       "Current playoff positions shown; mathematical clinching statuses appear once the remaining schedule is small enough for exhaustive evaluation.");
+    console.table(teams.map(t=>({team:t.abbreviation,...statuses[t.abbreviation]})));
+  } catch(error) {
+    console.error("2026 playoff picture:",error);
+    note.textContent="Playoff picture unavailable: "+error.message+". Verify the 2026 Google Sheets data, divisions and schedule.";
+  }
+}
+loadPlayoffStandings();
 </script>
-
 </body>
 </html>
