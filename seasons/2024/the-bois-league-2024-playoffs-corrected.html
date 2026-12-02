@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2024 Playoffs | The Bois League</title>
+<link rel="stylesheet" href="/css/style.css">
+<style>
+:root{--gold:#e0b65c;--navy:#0b1423;--panel:#192638;--card:#223248;--muted:#b9c7d8}
+*{box-sizing:border-box}
+body.playoff-page{background:var(--navy);color:#f5f6f8;min-height:100vh;margin:0;font-family:Arial,Helvetica,sans-serif}
+.playoff-container{max-width:1250px;margin:auto;padding:55px 24px 90px}
+.playoff-eyebrow{color:var(--gold);font-weight:800;letter-spacing:2px;font-size:13px}
+.playoff-title{font-size:clamp(36px,5vw,56px);font-weight:900;margin:18px 0}
+.playoff-description{color:var(--muted);font-size:16px;line-height:1.7}
+.playoff-section{margin-top:55px}
+.playoff-section h2{font-size:28px;border-left:4px solid var(--gold);padding-left:18px;margin-bottom:25px}
+.playoff-panel,.league-brackets{background:var(--panel);border:1px solid #33445c;border-radius:16px;padding:28px}
+.picture-header{display:flex;justify-content:space-between;gap:16px;padding-bottom:16px;margin-bottom:22px;border-bottom:1px solid #b99042;color:var(--gold);font-size:12px;font-weight:800;letter-spacing:1px}
+.picture-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.picture-column h3{color:var(--gold);font-size:12px;letter-spacing:1px;margin:0 0 14px}
+.picture-team{background:var(--card);border:1px solid #354760;border-radius:10px;padding:15px;margin-bottom:12px;display:flex;flex-direction:column;gap:7px}
+.picture-team strong{font-size:15px;line-height:1.4}
+.picture-team .record{color:var(--muted);font-size:14px}
+.picture-seed{color:var(--gold);font-size:11px;font-weight:800;letter-spacing:1px}
+.picture-note,.bracket-footer{color:#95a6ba;font-size:12px;line-height:1.6;margin:22px 0 0}
+.playoff-clinch-label{align-self:flex-start;margin-top:6px;padding:6px 9px;border-radius:5px;background:rgba(75,190,125,.13);color:#80e0a5;border:1px solid rgba(75,190,125,.35);font-size:11px;font-weight:800}
+.eliminated-team{background:#2b2028;border-color:#a34b54}
+.eliminated-team .picture-seed{color:#ff9299}
+.league-brackets{margin:45px 0;color:#f4f6fb}
+.bracket-heading{padding-bottom:20px;border-bottom:1px solid #a8813d}
+.bracket-brand{color:#d6a84d;font-weight:800;font-size:13px;letter-spacing:1.2px}
+.bracket-heading h2{font-size:19px;margin:5px 0 0}
+.bracket-scroll{overflow-x:auto;padding:25px 0}
+.bracket-columns{display:grid;grid-template-columns:repeat(2,minmax(260px,1fr));gap:24px;min-width:570px}
+.bracket-round h3{color:#d6a84d;font-size:12px;letter-spacing:1px;text-align:center;margin:0 0 20px}
+.final-round{padding-top:85px}
+.bracket-match{background:var(--card);border:1px solid #354960;border-radius:12px;padding:16px;margin-bottom:20px}
+.bracket-match-title{color:#94a6b9;font-size:11px;font-weight:800;letter-spacing:.5px;margin-bottom:10px}
+.bracket-team{display:flex;align-items:center;gap:8px;padding:12px 0;font-size:13px;font-weight:700;border-top:1px solid #34445a}
+.bracket-seed{color:#d6a84d;background:#34445a;padding:4px 6px;border-radius:4px;font-size:11px}
+.bracket-team-name{flex:1}.bracket-score{color:#a6b7ca}
+.bracket-team.bracket-winner .bracket-team-name,.bracket-team.bracket-winner .bracket-score{color:var(--gold)}
+.bracket-team.bracket-champion{border:1px solid var(--gold);border-radius:7px;padding:12px 8px;background:rgba(224,182,92,.05)}
+.error-note{color:#ff9299}
+@media(max-width:650px){.picture-grid{grid-template-columns:1fr}.picture-header{flex-direction:column}.playoff-container{padding:35px 16px 70px}.playoff-panel,.league-brackets{padding:16px}}
+</style>
+</head>
+<body class="playoff-page">
+<header class="site-header">
+  <div class="nav-inner">
+    <a href="/" class="site-logo">THE BOIS LEAGUE</a>
+    <nav class="nav-links">
+      <a href="/">HOME</a>
+      <a href="/seasons/2024/" class="active">2024 SEASON</a>
+      <a href="/franchises.html">FRANCHISES</a>
+      <a href="/#history">LEAGUE HISTORY</a>
+    </nav>
+  </div>
+</header>
+<main class="playoff-container">
+  <div class="playoff-eyebrow">THE BOIS LEAGUE • INAUGURAL SEASON</div>
+  <h1 class="playoff-title">2024 PLAYOFFS</h1>
+  <p class="playoff-description">Seven franchises. Four championship qualifiers. No playoff byes. No consolation bracket. One inaugural league champion.</p>
+  <section class="playoff-section">
+    <h2>PLAYOFF PICTURE</h2>
+    <div class="playoff-panel">
+      <div class="picture-header"><span>THE BOIS LEAGUE</span><span>2024 PLAYOFF PICTURE</span></div>
+      <div class="picture-grid">
+        <div class="picture-column"><h3>CHAMPIONSHIP QUALIFIERS</h3><div id="playoff-qualifiers"></div></div>
+        <div class="picture-column"><h3>OUTSIDE THE TOP FOUR</h3><div id="playoff-eliminated"></div></div>
+      </div>
+      <p class="picture-note" id="picture-note">Loading 2024 standings…</p>
+    </div>
+  </section>
+  <section class="league-brackets">
+    <div class="bracket-heading">
+      <div class="bracket-brand">THE BOIS LEAGUE HQ</div>
+      <h2>2024 CHAMPIONSHIP BRACKET</h2>
+    </div>
+    <div class="bracket-scroll">
+      <div class="bracket-columns">
+        <div class="bracket-round"><h3>WEEK 16 · SEMIFINALS</h3><div id="champ-semis"></div></div>
+        <div class="bracket-round final-round"><h3>WEEK 17 · CHAMPIONSHIP</h3><div id="champ-final"></div></div>
+      </div>
+    </div>
+    <p class="bracket-footer">4-team championship · #1 vs #4 and #2 vs #3 · No playoff byes · No consolation bracket</p>
+  </section>
+</main>
+<script>
+const PLAYOFF_API_BASE = "https://script.google.com/macros/s/AKfycbyowj7BeP1m_2Gf2r4j9hIPzruxjDIXnzVO-ibSMFrr-Z0P4aJvUkqF6ihiVdcz4JOYag/exec";
+const SEASON_YEAR = 2024;
+const apiUrl = type => PLAYOFF_API_BASE + "?type=" + encodeURIComponent(type) + "&season=" + SEASON_YEAR;
+const $ = id => document.getElementById(id);
+const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+let seeds = [];
+let names = {};
+
+function card(team, seed, qualified) {
+  const el = document.createElement("div");
+  el.className = "picture-team" + (qualified ? "" : " eliminated-team");
+  const tag = document.createElement("span");
+  tag.className = "picture-seed";
+  tag.textContent = "#" + seed + " SEED";
+  const title = document.createElement("strong");
+  title.textContent = team.name;
+  const record = document.createElement("span");
+  record.className = "record";
+  record.textContent = team.wins + "–" + team.losses;
+  el.append(tag, title, record);
+  if (qualified) {
+    const badge = document.createElement("span");
+    badge.className = "playoff-clinch-label";
+    badge.textContent = "X · PLAYOFF QUALIFIER";
+    el.append(badge);
+  }
+  return el;
+}
+
+function teamData(code, score) {
+  return {
+    code: code || null,
+    seed: code ? seeds.indexOf(code) + 1 : null,
+    name: code ? (names[code] || code) : "TBD",
+    score: score == null ? null : Number(score)
+  };
+}
+
+function matchHTML(title, a, b, game = null, championship = false) {
+  const complete = Boolean(game && game.completed && game.winner &&
+    [a.code, b.code].includes(game.winner));
+
+  function row(team) {
+    const won = complete && team.code === game.winner;
+    const className = "bracket-team" + (won ? " bracket-winner" : "") +
+      (won && championship ? " bracket-champion" : "");
+    return '<div class="' + className + '">' +
+      (team.seed ? '<span class="bracket-seed">' + team.seed + '</span>' : '') +
+      '<span class="bracket-team-name">' + esc(team.name) + '</span>' +
+      '<span class="bracket-score">' +
+      (team.score === null ? '—' : esc(team.score.toFixed(2))) +
+      '</span></div>';
+  }
+  return '<div class="bracket-match"><div class="bracket-match-title">' +
+    esc(title) + '</div>' + row(a) + row(b) + '</div>';
+}
+
+function samePair(game, a, b) {
+  return a && b && ((game.team1 === a && game.team2 === b) ||
+    (game.team1 === b && game.team2 === a));
+}
+
+function renderGames(games) {
+  const semis = games.filter(g => Number(g.week) === 16 && g.bracket === "championship");
+  const finals = games.filter(g => Number(g.week) === 17 && g.bracket === "championship");
+  const expected = [[seeds[0], seeds[3]], [seeds[1], seeds[2]]];
+  const used = new Set();
+
+  $("champ-semis").innerHTML = expected.map((pair, i) => {
+    let game = semis.find(g => samePair(g, pair[0], pair[1]));
+    if (!game) game = semis.find(g => !used.has(g));
+    if (game) used.add(game);
+    return game
+      ? matchHTML("SEMIFINAL " + (i + 1), teamData(game.team1, game.score1),
+          teamData(game.team2, game.score2), game)
+      : matchHTML("SEMIFINAL " + (i + 1), teamData(pair[0]), teamData(pair[1]));
+  }).join("");
+
+  const final = finals[0];
+  const finalists = semis.filter(g => g.completed && g.winner).map(g => g.winner);
+  $("champ-final").innerHTML = final
+    ? matchHTML("🏆 CHAMPIONSHIP", teamData(final.team1, final.score1),
+        teamData(final.team2, final.score2), final, true)
+    : matchHTML("🏆 CHAMPIONSHIP", teamData(finalists[0]), teamData(finalists[1]));
+}
+
+async function load2024() {
+  const note = $("picture-note");
+  try {
+    const [standingsResponse, playoffResponse] = await Promise.all([
+      fetch(apiUrl("standings"), {cache: "no-store"}),
+      fetch(apiUrl("playoff-results"), {cache: "no-store"})
+    ]);
+    if (!standingsResponse.ok || !playoffResponse.ok) throw Error("API connection failed");
+    const standings = await standingsResponse.json();
+    const playoffs = await playoffResponse.json();
+    if (!standings.success || standings.season !== 2024 || !Array.isArray(standings.teams) || standings.teams.length !== 7)
+      throw Error("2024 standings must return exactly seven franchises");
+    if (!playoffs.success || playoffs.season !== 2024 || !Array.isArray(playoffs.games))
+      throw Error("2024 championship results are unavailable");
+
+    // Official 2024 playoff seeding, confirmed by historical playoff matchups.
+    // Nephilim07 (WPG) won the #4 spot over SabineXD (501st).
+    const officialOrder = ["CG", "DRG", "RRO", "WPG", "501st", "XDM", "JDS"];
+    const teams = [...standings.teams].sort((a, b) =>
+      officialOrder.indexOf(a.abbreviation) - officialOrder.indexOf(b.abbreviation)
+    );
+    seeds = teams.map(t => t.abbreviation);
+    names = Object.fromEntries(teams.map(t => [t.abbreviation, t.name]));
+    $("playoff-qualifiers").replaceChildren(...teams.slice(0,4).map((t,i) => card(t,i+1,true)));
+    $("playoff-eliminated").replaceChildren(...teams.slice(4).map((t,i) => card(t,i+5,false)));
+    renderGames(playoffs.games);
+    note.textContent = "Final 2024 regular-season standings · Top four qualified · No playoff byes.";
+
+  } catch (error) {
+    console.error("2024 playoffs:", error);
+    note.textContent = "Unable to load 2024 playoff data: " + error.message;
+    note.classList.add("error-note");
+  }
+}
+load2024();
+</script>
+</body>
+</html>
