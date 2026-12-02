@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>League History | The Bois League</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    html, body { margin: 0; padding: 0; }
+    body { background: #0b1423; color: #f5f6f8; font-family: Arial, sans-serif; }
+    .history-page { min-height: 100vh; background: #0b1423; }
+    .history-inner { max-width: 1250px; margin: 0 auto; padding: 75px 24px 100px; }
+    .history-eyebrow { color: #d7b46a; font-size: 12px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; }
+    .history-title { font-size: clamp(42px, 6vw, 76px); font-weight: 900; line-height: 1.05; margin: 16px 0; }
+    .history-description { max-width: 800px; color: #bdc9d8; font-size: 17px; line-height: 1.7; margin: 0 0 50px; }
+    .history-section { margin-top: 55px; }
+    .history-section h2 { font-size: 27px; text-transform: uppercase; border-left: 4px solid #d7b46a; padding-left: 18px; margin: 0 0 25px; }
+    .history-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    .history-card { display: flex; flex-direction: column; background: linear-gradient(145deg, #20344d, #17283e); border: 1px solid #34445b; border-radius: 12px; padding: 28px; min-height: 220px; text-decoration: none; color: inherit; transition: transform .2s ease, border-color .2s ease; }
+    a.history-card:hover { transform: translateY(-4px); border-color: #d7b46a; }
+    a.history-card:focus-visible { outline: 3px solid #d7b46a; outline-offset: 3px; }
+    .card-year { color: #9fb0c4; font-size: 11px; letter-spacing: 1.5px; font-weight: 800; margin-bottom: 12px; }
+    .history-card h3 { color: #d7b46a; font-size: 22px; margin: 0 0 12px; }
+    .history-card p { color: #bdc9d8; font-size: 14px; line-height: 1.65; flex: 1; margin: 0 0 22px; }
+    .history-card .card-action { color: #d7b46a; font-size: 12px; font-weight: 800; letter-spacing: .5px; }
+    .history-card.coming-soon { border-style: dashed; }
+    .history-card.coming-soon .card-action { color: #9fb0c4; }
+    .back-link { display: inline-block; color: #d7b46a; text-decoration: none; font-weight: 700; margin-top: 45px; }
+    @media (max-width: 850px) { .history-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 550px) { .history-inner { padding: 45px 18px 70px; } .history-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+<header class="site-header">
+  <div class="nav-inner">
+    <a href="/" class="site-logo">THE BOIS LEAGUE</a>
+    <nav class="nav-links">
+      <a href="/">HOME</a>
+      <a href="/seasons/2026/">2026 SEASON</a>
+      <a href="/franchises.html">FRANCHISES</a>
+      <a href="/history.html" class="active" aria-current="page">LEAGUE HISTORY</a>
+    </nav>
+  </div>
+</header>
+<main class="history-page">
+  <div class="history-inner">
+    <p class="history-eyebrow">THE BOIS LEAGUE • EST. 2024</p>
+    <h1 class="history-title">LEAGUE HISTORY</h1>
+    <p class="history-description">Every season has a story. Explore The Bois League from its inaugural year through today, with historical standings, weekly results, playoff brackets, and the records that define the league.</p>
+
+    <section class="history-section" aria-labelledby="season-archive-title">
+      <h2 id="season-archive-title">Season Archive</h2>
+      <div class="history-grid">
+        <a class="history-card" href="/seasons/2024/">
+          <span class="card-year">SEASON ONE • 2024</span>
+          <h3>2024 Inaugural Season</h3>
+          <p>Seven founding franchises. The league's first regular season, inaugural playoffs, and first championship.<br><br><strong>Champion: Riley Reid Option</strong></p>
+          <span class="card-action">EXPLORE 2024 →</span>
+        </a>
+        <a class="history-card" href="/seasons/2025/">
+          <span class="card-year">SEASON TWO • 2025</span>
+          <h3>2025 Season</h3>
+          <p>Ten franchises and an expanded six-team championship playoff field.<br><br><strong>Champion: Dreadlord's Royal Guard</strong></p>
+          <span class="card-action">EXPLORE 2025 →</span>
+        </a>
+        <a class="history-card" href="/seasons/2026/">
+          <span class="card-year">SEASON THREE • 2026</span>
+          <h3>2026 Season</h3>
+          <p>Twelve franchises, four divisions, and a new playoff format. Follow the season's standings, weekly matchups, and championship race.</p>
+          <span class="card-action">EXPLORE 2026 →</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="history-section" aria-labelledby="records-title">
+      <h2 id="records-title">League Record Book</h2>
+      <div class="history-grid">
+        <article class="history-card coming-soon">
+          <span class="card-year">THE BOIS LEAGUE • ALL-TIME HISTORY</span>
+          <h3>Official Record Book</h3>
+          <p>All-time franchise records, championships, playoff appearances, winning streaks, scoring milestones, and league achievements. This archive is being built.</p>
+          <span class="card-action">COMING SOON</span>
+        </article>
+      </div>
+    </section>
+    <a class="back-link" href="/">← Back to Homepage</a>
+  </div>
+</main>
+</body>
+</html>
