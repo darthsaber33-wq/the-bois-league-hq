@@ -1,0 +1,489 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>2025 Standings | The Bois League</title>
+
+  <link rel="stylesheet" href="/css/style.css">
+
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: #0b1423;
+      color: #f5f6f8;
+      font-family: Arial, sans-serif;
+    }
+
+    .standings-page {
+      background: #0b1423;
+      color: #f5f6f8;
+      min-height: 100vh;
+      padding: 70px 24px 100px;
+    }
+
+    .standings-container {
+      max-width: 1250px;
+      margin: 0 auto;
+    }
+
+    .standings-eyebrow {
+      color: #d7b46a;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .standings-heading {
+      font-size: clamp(32px, 5vw, 52px);
+      font-weight: 900;
+      margin: 0 0 14px;
+      text-transform: uppercase;
+    }
+
+    .standings-intro {
+      color: #b9c6d6;
+      margin-bottom: 55px;
+      line-height: 1.7;
+    }
+
+    .standings-section {
+      margin-bottom: 65px;
+    }
+
+    .standings-section h2 {
+      font-size: 28px;
+      text-transform: uppercase;
+      margin-bottom: 25px;
+      border-left: 4px solid #d7b46a;
+      padding-left: 18px;
+    }
+
+    .standings-panel {
+      background: #192638;
+      border: 1px solid #34445a;
+      border-radius: 14px;
+      padding: 28px;
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+    }
+
+    .standings-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+
+    .standings-table th {
+      color: #d7b46a;
+      font-size: 12px;
+      text-transform: uppercase;
+      text-align: left;
+      padding: 15px 12px;
+      border-bottom: 1px solid #46546a;
+    }
+
+    .standings-table td {
+      padding: 15px 12px;
+      border-bottom: 1px solid #2c3a4e;
+      color: #d5deea;
+    }
+
+    .standings-table tbody tr:hover {
+      background: #23354b;
+    }
+
+    .standings-table .team-name {
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .standings-table .rank {
+      font-weight: 800;
+      color: #d7b46a;
+    }
+
+    .standings-table .positive {
+      color: #27d6a0;
+      font-weight: 700;
+    }
+
+    .standings-table .negative {
+      color: #ff626b;
+      font-weight: 700;
+    }
+
+    /* Playoff qualification indicators */
+
+    .playoff-team {
+      border-left: 3px solid #d7b46a;
+    }
+
+    .playoff-seed {
+      color: #d7b46a;
+      font-weight: 800;
+    }
+
+    .qualification {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+
+    .qualification.playoffs {
+      color: #d7b46a;
+    }
+
+    .qualification.bye {
+      color: #27d6a0;
+    }
+
+    .qualification.missed {
+      color: #91a2b7;
+    }
+
+    .standings-note {
+      font-size: 12px;
+      color: #91a2b7;
+      margin-top: 18px;
+      line-height: 1.7;
+    }
+
+    .standings-error {
+      color: #ff9298;
+    }
+
+    .back-link {
+      display: inline-block;
+      color: #d7b46a;
+      font-weight: 700;
+      text-decoration: none;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 850px) {
+      .standings-panel {
+        padding: 16px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<header class="site-header">
+  <div class="nav-inner">
+
+    <a href="/" class="site-logo">
+      THE BOIS LEAGUE
+    </a>
+
+    <nav class="nav-links">
+      <a href="/">HOME</a>
+
+      <a href="/seasons/2025/" class="active">
+        2025 SEASON
+      </a>
+
+      <a href="/franchises.html">
+        FRANCHISES
+      </a>
+
+      <a href="/#history">
+        LEAGUE HISTORY
+      </a>
+    </nav>
+
+  </div>
+</header>
+
+<main class="standings-page">
+  <div class="standings-container">
+
+    <div class="standings-eyebrow">
+      THE BOIS LEAGUE • SEASON TWO
+    </div>
+
+    <h1 class="standings-heading">
+      2025 Standings
+    </h1>
+
+    <p class="standings-intro">
+      The complete league standings and franchise records
+      for the 2025 season. Ten franchises competed for
+      six championship playoff spots, with the top two
+      seeds receiving first-round byes.
+    </p>
+
+    <section class="standings-section">
+
+      <h2>Overall League Standings</h2>
+
+      <div class="standings-panel">
+
+        <div class="standings-eyebrow">
+          THE BOIS LEAGUE — FULL STANDINGS
+        </div>
+
+        <div class="table-scroll">
+
+          <table class="standings-table">
+
+            <thead>
+              <tr>
+                <th>Rank</th>
+                <th>Team</th>
+                <th>W–L</th>
+                <th>PF</th>
+                <th>PA</th>
+                <th>Diff</th>
+                <th>Postseason</th>
+              </tr>
+            </thead>
+
+            <tbody id="overall-standings">
+              <tr>
+                <td colspan="7">
+                  Loading 2025 standings...
+                </td>
+              </tr>
+            </tbody>
+
+          </table>
+
+        </div>
+
+        <p class="standings-note">
+          The top six franchises qualified for the
+          championship playoffs. Seeds #1 and #2
+          received first-round byes.
+          The remaining four franchises entered
+          the consolation bracket.
+        </p>
+
+        <p class="standings-note" id="ranking-note"></p>
+
+      </div>
+    </section>
+
+    <a href="/seasons/2025/" class="back-link">
+      ← Back to 2025 Season
+    </a>
+
+  </div>
+</main>
+
+<script>
+  /* =========================================
+     2025 STANDINGS API
+  ========================================= */
+
+  const STANDINGS_API =
+    "https://script.google.com/macros/s/" +
+    "AKfycbyowj7BeP1m_2Gf2r4j9hIPzruxjDIXnzVO-ibSMFrr-Z0P4aJvUkqF6ihiVdcz4JOYag" +
+    "/exec?type=standings&season=2025";
+
+  const EXPECTED_TEAMS = 10;
+
+  const PLAYOFF_SPOTS = 6;
+
+  const FIRST_ROUND_BYES = 2;
+
+  /* =========================================
+     FORMATTING
+  ========================================= */
+
+  function formatPoints(value) {
+    return Number(value).toLocaleString("en-CA", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+  }
+
+  function formatDiff(value) {
+    const number = Number(value);
+
+    return (number > 0 ? "+" : "") + formatPoints(number);
+  }
+
+  function diffClass(value) {
+    return Number(value) >= 0 ? "positive" : "negative";
+  }
+
+  function escapeHTML(value) {
+    return String(value ?? "").replace(
+      /[&<>"']/g,
+      character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[character]
+    );
+  }
+
+  /* =========================================
+     POSTSEASON STATUS
+  ========================================= */
+
+  function getPostseasonStatus(rank) {
+    if (rank <= FIRST_ROUND_BYES) {
+      return {
+        text: "FIRST-ROUND BYE",
+        className: "bye"
+      };
+    }
+
+    if (rank <= PLAYOFF_SPOTS) {
+      return {
+        text: "CHAMPIONSHIP PLAYOFFS",
+        className: "playoffs"
+      };
+    }
+
+    return {
+      text: "CONSOLATION",
+      className: "missed"
+    };
+  }
+
+  /* =========================================
+     STANDINGS TABLE ROWS
+  ========================================= */
+
+  function overallRow(team) {
+    const rank = Number(team.rank);
+
+    const postseason = getPostseasonStatus(rank);
+
+    const playoffClass =
+      rank <= PLAYOFF_SPOTS ? "playoff-team" : "";
+
+    const rankClass =
+      rank <= PLAYOFF_SPOTS ? "playoff-seed" : "rank";
+
+    return `
+      <tr class="${playoffClass}">
+
+        <td class="${rankClass}">
+          #${escapeHTML(rank)}
+        </td>
+
+        <td class="team-name">
+          ${escapeHTML(team.name)}
+          (${escapeHTML(team.abbreviation)})
+        </td>
+
+        <td>
+          ${escapeHTML(team.wins)}–${escapeHTML(team.losses)}
+        </td>
+
+        <td>
+          ${formatPoints(team.pointsFor)}
+        </td>
+
+        <td>
+          ${formatPoints(team.pointsAgainst)}
+        </td>
+
+        <td class="${diffClass(team.differential)}">
+          ${formatDiff(team.differential)}
+        </td>
+
+        <td>
+          <span class="qualification ${postseason.className}">
+            ${postseason.text}
+          </span>
+        </td>
+
+      </tr>
+    `;
+  }
+
+  /* =========================================
+     LOAD 2025 STANDINGS
+  ========================================= */
+
+  async function loadStandings() {
+    const overall = document.getElementById(
+      "overall-standings"
+    );
+
+    const rankingNote = document.getElementById(
+      "ranking-note"
+    );
+
+    try {
+      const response = await fetch(
+        STANDINGS_API,
+        { cache: "no-store" }
+      );
+
+      if (!response.ok) {
+        throw new Error("HTTP " + response.status);
+      }
+
+      const data = await response.json();
+
+      if (!data.success || !Array.isArray(data.teams)) {
+        throw new Error(
+          data.error || "Invalid standings data"
+        );
+      }
+
+      if (Number(data.season) !== 2025) {
+        throw new Error(
+          "API returned the wrong season: " + data.season
+        );
+      }
+
+      if (data.teams.length !== EXPECTED_TEAMS) {
+        throw new Error(
+          "Expected 10 franchises; received " +
+          data.teams.length
+        );
+      }
+
+      const sortedTeams = [...data.teams].sort(
+        (a, b) => Number(a.rank) - Number(b.rank)
+      );
+
+      overall.innerHTML = sortedTeams
+        .map(overallRow)
+        .join("");
+
+      rankingNote.textContent =
+        data.rankingNote ||
+        "Historical regular-season standings.";
+
+    } catch (error) {
+      console.error("2025 standings loading error:", error);
+
+      overall.innerHTML = `
+        <tr>
+          <td colspan="7" class="standings-error">
+            Unable to load 2025 standings.
+            ${escapeHTML(error.message)}
+          </td>
+        </tr>
+      `;
+    }
+  }
+
+  loadStandings();
+</script>
+
+</body>
+</html>
