@@ -55,6 +55,19 @@
 .bracket-bye{background:#242d3a;border:1px dashed #78613b;border-radius:8px;color:#e1b457;padding:12px;text-align:center;font-size:12px;font-weight:700}
 @media(max-width:900px){.picture-grid,.eliminated-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.picture-grid,.eliminated-grid{grid-template-columns:1fr}.picture-header{flex-direction:column}.playoff-container{padding:35px 16px 70px}.playoff-panel,.league-brackets{padding:16px}}
+/* Completed matchup winner */
+.bracket-team.bracket-winner .bracket-team-name,
+.bracket-team.bracket-winner .bracket-score {
+  color: #e0b65c;
+}
+
+/* Championship winner gets a gold outline */
+.bracket-team.bracket-champion {
+  border: 1px solid #e0b65c;
+  border-radius: 7px;
+  padding: 10px 8px;
+  background: rgba(224, 182, 92, 0.05);
+}
 </style>
 </head>
 <body class="playoff-page">
@@ -174,8 +187,32 @@ function renderPicture(teams,remaining,statuses){
 }
 function seedCode(seed){return currentSeeds[seed-1]||null;}
 function bracketTeam(code,score){return {code,seed:code?currentSeeds.indexOf(code)+1:null,name:code?(bracketNames[code]||code):"TBD",score};}
-function bracketMatch(title,a,b){const teamHTML=t=>'<div class="bracket-team">'+(t.seed?'<span class="bracket-seed">'+t.seed+'</span>':'')+'<span class="bracket-team-name">'+esc(t.name)+'</span><span class="bracket-score">'+(t.score==null?'—':esc(Number(t.score).toFixed(2)))+'</span></div>';
- return '<div class="bracket-match"><div class="bracket-match-title">'+esc(title)+'</div>'+teamHTML(a)+teamHTML(b)+'</div>';}
+function bracketMatch(title, a, b, game = null, isChampionship = false) {
+  const completed = Boolean(
+    game?.completed &&
+    game?.winner &&
+    [a.code, b.code].includes(game.winner)
+  );
+
+  const teamHTML = t => {
+    const won = completed && t.code === game.winner;
+
+    const classes = "bracket-team" +
+      (won ? " bracket-winner" : "") +
+      (won && isChampionship ? " bracket-champion" : "");
+
+    return '<div class="' + classes + '">' +
+      (t.seed ? '<span class="bracket-seed">' + t.seed + '</span>' : '') +
+      '<span class="bracket-team-name">' + esc(t.name) + '</span>' +
+      '<span class="bracket-score">' +
+      (t.score == null ? '—' : esc(Number(t.score).toFixed(2))) +
+      '</span></div>';
+  };
+
+  return '<div class="bracket-match">' +
+    '<div class="bracket-match-title">' + esc(title) + '</div>' +
+    teamHTML(a) + teamHTML(b) + '</div>';
+}
 function pair(title,a,b){return bracketMatch(title,bracketTeam(a),bracketTeam(b));}
 function renderBrackets(){
  $("champ-opening").innerHTML=pair("MATCHUP #1 · #3 VS #6",seedCode(3),seedCode(6))+pair("MATCHUP #2 · #4 VS #5",seedCode(4),seedCode(5));
