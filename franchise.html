@@ -796,9 +796,11 @@ showCompetition(params.get("mode"), false);
 function renderPlaceholderCards(id, labels) {
   $(id).innerHTML = labels.map(label => `<div class="stat-card"><div class="stat-value">—</div><div class="stat-label">${escapeHTML(label)}</div></div>`).join("");
 }
-renderPlaceholderCards("oneTeamStats", ["TOTAL POINTS", "AVERAGE FINISH", "BEST FINISH", "CHAMPIONSHIPS"]);
-renderPlaceholderCards("playoffStats", ["TOTAL POINTS FOR", "AVERAGE FINISH", "APPEARANCES", "CHAMPIONSHIPS"]);
+
+renderPlaceholderCards("oneTeamStats", ["AVERAGE FINISH", "BEST FINISH", "CHAMPIONSHIPS", "POINTS FOR"]);
+renderPlaceholderCards("playoffStats", ["AVERAGE FINISH", "BEST FINISH", "CHAMPIONSHIPS", "POINTS FOR"]);
 renderPlaceholderCards("predictionsStats", ["CORRECT PICKS", "ALL-TIME ACCURACY", "CHAMPIONSHIPS", "BEST SEASON"]);
+
 
 loadFranchise();
 </script>
