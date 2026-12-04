@@ -298,6 +298,16 @@ tr:last-child td {
   color: var(--text);
 }
 
+
+/* Competition navigation */
+.competition-tabs { display:flex; flex-wrap:wrap; gap:10px; margin:0 0 28px; padding:10px; background:var(--panel); border:1px solid var(--border); border-radius:12px; }
+.competition-tab { flex:1 1 160px; padding:14px 12px; border:1px solid var(--border); border-radius:8px; background:var(--panel-light); color:var(--muted); font:800 13px Arial,sans-serif; cursor:pointer; }
+.competition-tab:hover, .competition-tab:focus-visible { color:var(--text); border-color:var(--gold); }
+.competition-tab[aria-selected="true"] { background:var(--gold); color:#09111f; border-color:var(--gold); }
+.competition-panel[hidden] { display:none !important; }
+.competition-intro { color:var(--muted); line-height:1.7; margin:0 0 22px; }
+.competition-placeholder { color:var(--muted); font-style:italic; }
+
 </style>
 </head>
 
@@ -343,6 +353,14 @@ tr:last-child td {
 
 <p class="story" id="teamStory"></p>
 
+<nav class="competition-tabs" role="tablist" aria-label="Franchise competition">
+  <button type="button" class="competition-tab" role="tab" id="tab-core" aria-controls="panel-core" aria-selected="true" data-mode="core">Core League</button>
+  <button type="button" class="competition-tab" role="tab" id="tab-one-team" aria-controls="panel-one-team" aria-selected="false" data-mode="one-team">One Team</button>
+  <button type="button" class="competition-tab" role="tab" id="tab-playoff" aria-controls="panel-playoff" aria-selected="false" data-mode="playoff">Playoff Edition</button>
+  <button type="button" class="competition-tab" role="tab" id="tab-predictions" aria-controls="panel-predictions" aria-selected="false" data-mode="predictions">Predictions</button>
+</nav>
+
+<div class="competition-panel" id="panel-core" role="tabpanel" aria-labelledby="tab-core">
 <section class="stat-grid" id="statGrid"></section>
 
 <section class="profile-section">
@@ -477,6 +495,27 @@ tr:last-child td {
     Full franchise history coming soon.
   </div>
 </section>
+</div>
+
+<div class="competition-panel" id="panel-one-team" role="tabpanel" aria-labelledby="tab-one-team" hidden>
+  <section class="profile-section"><h2>One Team Overview</h2><p class="competition-intro">A separate history of the One Team competition, including each edition and the NFL teams selected.</p><div class="stat-grid" id="oneTeamStats"></div></section>
+  <section class="profile-section"><h2>Edition & Placement History</h2><div class="table-wrap"><table><thead><tr><th>EDITION</th><th>NAME USED</th><th>POINTS</th><th>FINISH</th></tr></thead><tbody id="oneTeamHistory"><tr><td colspan="4" class="competition-placeholder">Historical data not connected yet.</td></tr></tbody></table></div></section>
+  <section class="profile-section"><h2>Drafted NFL Teams</h2><p class="competition-placeholder">Drafted team history will appear here.</p></section>
+  <section class="profile-section"><h2>One Team Achievements</h2><p class="competition-placeholder">Competition-specific achievements will appear here.</p></section>
+</div>
+
+<div class="competition-panel" id="panel-playoff" role="tabpanel" aria-labelledby="tab-playoff" hidden>
+  <section class="profile-section"><h2>Playoff Edition Overview</h2><p class="competition-intro">A separate history of the Playoff Edition, including names, scoring, placements and championships.</p><div class="stat-grid" id="playoffStats"></div></section>
+  <section class="profile-section"><h2>Edition & Placement History</h2><div class="table-wrap"><table><thead><tr><th>EDITION</th><th>NAME USED</th><th>POINTS FOR</th><th>FINISH</th></tr></thead><tbody id="playoffHistory"><tr><td colspan="4" class="competition-placeholder">Historical data not connected yet.</td></tr></tbody></table></div></section>
+  <section class="profile-section"><h2>Playoff Edition Achievements</h2><p class="competition-placeholder">Competition-specific achievements will appear here.</p></section>
+</div>
+
+<div class="competition-panel" id="panel-predictions" role="tabpanel" aria-labelledby="tab-predictions" hidden>
+  <section class="profile-section"><h2>Predictions League Overview</h2><p class="competition-intro">Correct picks, overall accuracy, championship history and season-by-season results.</p><div class="stat-grid" id="predictionsStats"></div></section>
+  <section class="profile-section"><h2>Season History</h2><div class="table-wrap"><table><thead><tr><th>SEASON</th><th>NAME USED</th><th>CORRECT / TOTAL</th><th>ACCURACY</th><th>FINISH</th></tr></thead><tbody id="predictionsHistory"><tr><td colspan="5" class="competition-placeholder">Historical data not connected yet.</td></tr></tbody></table></div></section>
+  <section class="profile-section"><h2>Weekly Prediction History</h2><p class="competition-placeholder">Weekly picks, accuracy and all-time results by week will appear here.</p></section>
+  <section class="profile-section"><h2>Predictions Achievements</h2><p class="competition-placeholder">Competition-specific achievements will appear here.</p></section>
+</div>
 
 </main>
 
@@ -720,6 +759,46 @@ async function loadFranchise() {
     $("teamStory").classList.add("error");
   }
 }
+
+
+const validModes = new Set(["core", "one-team", "playoff", "predictions"]);
+function showCompetition(mode, updateURL = true) {
+  if (!validModes.has(mode)) mode = "core";
+  document.querySelectorAll(".competition-tab").forEach(tab => {
+    const active = tab.dataset.mode === mode;
+    tab.setAttribute("aria-selected", String(active));
+    tab.tabIndex = active ? 0 : -1;
+  });
+  document.querySelectorAll(".competition-panel").forEach(panel => {
+    panel.hidden = panel.id !== "panel-" + mode;
+  });
+  if (updateURL) {
+    const url = new URL(window.location.href);
+    if (mode === "core") url.searchParams.delete("mode");
+    else url.searchParams.set("mode", mode);
+    window.history.replaceState(null, "", url);
+  }
+}
+document.querySelectorAll(".competition-tab").forEach(tab => {
+  tab.addEventListener("click", () => showCompetition(tab.dataset.mode));
+  tab.addEventListener("keydown", event => {
+    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+    event.preventDefault();
+    const tabs = [...document.querySelectorAll(".competition-tab")];
+    const i = tabs.indexOf(tab);
+    const next = event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1 : (i + (event.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length;
+    tabs[next].focus();
+    showCompetition(tabs[next].dataset.mode);
+  });
+});
+showCompetition(params.get("mode"), false);
+
+function renderPlaceholderCards(id, labels) {
+  $(id).innerHTML = labels.map(label => `<div class="stat-card"><div class="stat-value">—</div><div class="stat-label">${escapeHTML(label)}</div></div>`).join("");
+}
+renderPlaceholderCards("oneTeamStats", ["TOTAL POINTS", "AVERAGE FINISH", "BEST FINISH", "CHAMPIONSHIPS"]);
+renderPlaceholderCards("playoffStats", ["TOTAL POINTS FOR", "AVERAGE FINISH", "APPEARANCES", "CHAMPIONSHIPS"]);
+renderPlaceholderCards("predictionsStats", ["CORRECT PICKS", "ALL-TIME ACCURACY", "CHAMPIONSHIPS", "BEST SEASON"]);
 
 loadFranchise();
 </script>
