@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Playoff Edition | The Bois League HQ</title>
+<link rel="stylesheet" href="/css/style.css">
+<style>
+:root{--pe-bg:#0b1423;--pe-panel:#192638;--pe-card:#223248;--pe-border:#34465d;--pe-gold:#e0b65c;--pe-text:#f5f6f8;--pe-muted:#b9c7d8}
+*{box-sizing:border-box}body.playoff-edition-page{margin:0;min-height:100vh;background:var(--pe-bg);color:var(--pe-text);font-family:Arial,Helvetica,sans-serif}
+.pe-wrap{max-width:1250px;margin:auto;padding:54px 24px 85px}.pe-eyebrow{color:var(--pe-gold);font-size:13px;font-weight:800;letter-spacing:2px}.pe-title{font-size:clamp(36px,5vw,56px);margin:16px 0}.pe-intro{color:var(--pe-muted);line-height:1.7;max-width:850px;margin:0 0 35px}.pe-heading{font-size:25px;border-left:4px solid var(--pe-gold);padding-left:16px;margin:45px 0 22px}.pe-panel{background:var(--pe-panel);border:1px solid var(--pe-border);border-radius:16px;padding:26px}.pe-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.pe-stat{background:var(--pe-card);border:1px solid var(--pe-border);border-radius:12px;padding:20px}.pe-stat-label{font-size:12px;color:var(--pe-muted);font-weight:700;letter-spacing:.5px}.pe-stat-value{font-size:28px;font-weight:800;color:var(--pe-gold);margin-top:10px}.pe-stat-sub{font-size:12px;color:var(--pe-muted);margin-top:8px}.pe-controls{display:flex;gap:15px;align-items:center;flex-wrap:wrap;justify-content:space-between;margin-bottom:20px}.pe-controls label{font-weight:700;color:var(--pe-gold)}.pe-select{background:var(--pe-card);border:1px solid var(--pe-border);color:white;padding:11px 15px;border-radius:8px;font:inherit;min-width:130px}.pe-status{font-size:13px;color:var(--pe-muted);margin:0}.pe-table-wrap{overflow-x:auto}.pe-table{width:100%;border-collapse:collapse;min-width:580px}.pe-table th{text-align:left;font-size:12px;letter-spacing:.6px;color:var(--pe-gold);padding:14px;border-bottom:1px solid #a8813d}.pe-table td{padding:15px 14px;border-bottom:1px solid var(--pe-border);font-size:14px}.pe-table tr:last-child td{border-bottom:0}.pe-table .num{text-align:right;font-variant-numeric:tabular-nums}.pe-table .champion td{color:var(--pe-gold);font-weight:800}.pe-table .champion{background:rgba(224,182,92,.06)}.pe-table td.note{color:var(--pe-muted);font-size:13px}.pe-franchise-name{display:block;font-weight:700}.pe-franchise-tag{display:block;color:var(--pe-muted);font-size:12px;font-weight:500;margin-top:4px}.pe-table .champion .pe-franchise-tag{color:#d7c29a}.pe-empty{padding:26px;color:var(--pe-muted);line-height:1.6}.pe-history{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.pe-history-card{background:var(--pe-card);border:1px solid var(--pe-border);border-radius:12px;padding:22px}.pe-history-year{color:var(--pe-gold);font-weight:800;font-size:12px;letter-spacing:1px}.pe-history-card h3{margin:12px 0;font-size:22px}.pe-history-card p{color:var(--pe-muted);line-height:1.6;font-size:14px;margin:0}.pe-back{display:inline-block;margin-top:35px;color:var(--pe-gold)!important;text-decoration:none!important;font-weight:700}.pe-back:hover{text-decoration:underline!important}.pe-error{color:#ff9ca4}.pe-footnote{color:var(--pe-muted);font-size:13px;line-height:1.6;margin-top:17px}
+@media(max-width:720px){.pe-wrap{padding:35px 16px 65px}.pe-stats,.pe-history{grid-template-columns:1fr}.pe-panel{padding:16px}}
+</style>
+</head>
+<body class="playoff-edition-page">
+<header class="site-header"><div class="nav-inner"><a href="/" class="site-logo">THE BOIS LEAGUE</a><nav class="nav-links"><a href="/">HOME</a><a href="/seasons/2026/">2026 SEASON</a><a href="/franchises.html">FRANCHISES</a><a href="/subleagues/" class="active">SUBLEAGUES</a><a href="/history.html">LEAGUE HISTORY</a></nav></div></header>
+<main class="pe-wrap">
+<div class="pe-eyebrow">THE BOIS LEAGUE HQ · POSTSEASON COMPETITION</div>
+<h1 class="pe-title">PLAYOFF EDITION</h1>
+<p class="pe-intro">Once the NFL's 14 playoff teams are set, franchises draft fantasy rosters from eligible players. As NFL teams are eliminated, those players stop earning points; managers can add available players to maintain their rosters. The highest cumulative fantasy score through the Super Bowl wins the championship.</p>
+<div class="pe-stats" aria-label="Playoff Edition history highlights">
+<div class="pe-stat"><div class="pe-stat-label">COMPLETED EDITIONS</div><div class="pe-stat-value">2</div><div class="pe-stat-sub">2024 and 2025</div></div>
+<div class="pe-stat"><div class="pe-stat-label">CHAMPIONSHIPS · DRG</div><div class="pe-stat-value">2</div><div class="pe-stat-sub">Back-to-back titles</div></div>
+<div class="pe-stat"><div class="pe-stat-label">NEXT EDITION</div><div class="pe-stat-value">2026</div><div class="pe-stat-sub">Begins after the NFL playoff field is set</div></div>
+</div>
+<h2 class="pe-heading">SEASON STANDINGS</h2>
+<section class="pe-panel" aria-label="Playoff Edition season standings">
+<div class="pe-controls"><div><label for="season-select">SELECT SEASON</label> <select class="pe-select" id="season-select"><option value="2025">2025</option><option value="2024">2024</option><option value="2026">2026 · Upcoming</option></select></div><p class="pe-status" id="season-status" role="status">Loading standings…</p></div>
+<div class="pe-table-wrap"><table class="pe-table"><thead><tr><th>RANK</th><th>FRANCHISE</th><th class="num">TOTAL POINTS</th><th>NOTES</th></tr></thead><tbody id="standings-body"><tr><td colspan="4" class="pe-empty">Loading season data…</td></tr></tbody></table></div>
+<p class="pe-footnote">Historical rankings are taken directly from the official Playoff Edition standings. Tied placements are preserved. Scores are shown as recorded in Google Sheets.</p>
+</section>
+<h2 class="pe-heading">CHAMPIONSHIP HISTORY</h2>
+<div class="pe-history">
+<div class="pe-history-card"><div class="pe-history-year">2024 · INAUGURAL EDITION</div><h3>The Dreadlord's Royal Guard</h3><p>First Playoff Edition champion. Seven franchises competed; DRG finished first with 323.9 fantasy points.</p></div>
+<div class="pe-history-card"><div class="pe-history-year">2025 · SECOND EDITION</div><h3>The Dreadlord's Royal Guard</h3><p>DRG defended its title, finishing first among eight franchises. The championship score is preserved in the official season standings above.</p></div>
+</div>
+<a class="pe-back" href="/subleagues/">← Back to Subleagues</a>
+</main>
+<script>
+(function(){
+  const API_BASE = 'https://script.google.com/macros/s/AKfycbyowj7BeP1m_2Gf2r4j9hIPzruxjDIXnzVO-ibSMFrr-Z0P4aJvUkqF6ihiVdcz4JOYag/exec';
+  const select = document.getElementById('season-select');
+  const status = document.getElementById('season-status');
+  const tbody = document.getElementById('standings-body');
+  let requestNumber = 0;
+  function empty(message){tbody.replaceChildren();const tr=document.createElement('tr');const td=document.createElement('td');td.colSpan=4;td.className='pe-empty';td.textContent=message;tr.appendChild(td);tbody.appendChild(tr)}
+  function cell(tr,value,className){const td=document.createElement('td');td.textContent=value;if(className)td.className=className;tr.appendChild(td);return td}
+  async function load(){
+    const season=Number(select.value);const request=++requestNumber;
+    status.classList.remove('pe-error');
+    if(season===2026){status.textContent='2026 · Upcoming';empty('The 2026 Playoff Edition has not started. Standings will appear once the competition begins and results are entered.');return}
+    status.textContent='Loading '+season+' standings…';empty('Loading season data…');
+    try{
+      const url=API_BASE+'?type=playoff-edition-standings&season='+encodeURIComponent(season);
+      const response=await fetch(url,{cache:'no-store'});
+      if(!response.ok)throw new Error('API request failed ('+response.status+')');
+      const data=await response.json();
+      if(request!==requestNumber)return;
+      if(!data.success||!Array.isArray(data.teams)||Number(data.season)!==season)throw new Error(data.error||'Unexpected API response');
+      status.textContent=season+' · '+data.teams.length+' participants';
+      tbody.replaceChildren();
+      if(!data.teams.length){empty('No standings have been entered for this season.');return}
+      data.teams.forEach(team=>{
+        const tr=document.createElement('tr');if(Number(team.rank)===1)tr.className='champion';
+        cell(tr,team.rank==null?'—':'#'+team.rank);
+        const franchise=cell(tr,'');
+        const name=document.createElement('span');name.className='pe-franchise-name';name.textContent=team.displayName||team.abbreviation||'—';
+        franchise.appendChild(name);
+        if(team.abbreviation){const tag=document.createElement('span');tag.className='pe-franchise-tag';tag.textContent='('+team.abbreviation+')';franchise.appendChild(tag)}
+        cell(tr,team.totalPoints==null?'—':Number(team.totalPoints).toLocaleString('en-CA',{minimumFractionDigits:1,maximumFractionDigits:2}),'num');
+        cell(tr,team.notes||'—','note');
+        tbody.appendChild(tr);
+      });
+    }catch(error){if(request!==requestNumber)return;status.textContent='Unable to load standings';status.classList.add('pe-error');empty('Could not load '+season+' standings: '+error.message)}
+  }
+  select.addEventListener('change',load);
+  load();
+})();
+</script>
+</body>
+</html>
