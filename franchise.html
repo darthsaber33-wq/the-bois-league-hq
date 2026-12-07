@@ -514,7 +514,7 @@ tr:last-child td {
 <div class="competition-panel" id="panel-predictions" role="tabpanel" aria-labelledby="tab-predictions" hidden>
   <section class="profile-section"><h2>Predictions League Overview</h2><p class="competition-intro">Correct picks, overall accuracy, championship history and season-by-season results.</p><div class="stat-grid" id="predictionsStats"></div></section>
   <section class="profile-section"><h2>Season History</h2><div class="table-wrap"><table><thead><tr><th>SEASON</th><th>NAME USED</th><th>CORRECT / TOTAL</th><th>ACCURACY</th><th>PERFECT WEEKS</th><th>FINISH</th></tr></thead><tbody id="predictionsHistory"><tr><td colspan="6" class="competition-placeholder">Historical data not connected yet.</td></tr></tbody></table></div></section>
-  <section class="profile-section"><h2>Weekly Prediction History</h2><p class="competition-placeholder">Weekly breakdowns are not included in the current season-summary API. This section can be connected when weekly prediction data is available.</p></section>
+  <section class="profile-section"><h2>Weekly Prediction History</h2><p class="competition-intro">Weekly results across every Predictions Championship season. Missed picks count as incorrect.</p><div class="table-wrap"><table><thead><tr><th>SEASON</th><th>WEEK</th><th>CORRECT</th><th>WRONG</th><th>ACCURACY</th><th>WEEKLY RANK</th><th>WEEKLY WIN</th><th>PERFECT WEEK</th></tr></thead><tbody id="predictionsWeeklyHistory"><tr><td colspan="8" class="competition-placeholder">Select Predictions to load weekly results.</td></tr></tbody></table></div></section>
   <section class="profile-section"><h2>Predictions Achievements</h2><div id="predictionsAchievements" class="competition-placeholder">Loading achievements…</div></section>
 </div>
 
@@ -813,6 +813,7 @@ const SUBLEAGUE_SPECS = {
 const subleagueCache = {};
 const subleaguePending = {};
 const subleagueLoaded = new Set();
+let predictionsWeeklyLoaded = false;
 const franchiseKey = value => String(value ?? "").trim().toUpperCase();
 const displayPoints = value => value == null || value === "" ? "—" : Number(value).toLocaleString("en-CA",{minimumFractionDigits:2,maximumFractionDigits:2});
 const finish = value => value == null || value === "" || !Number.isFinite(Number(value)) ? "—" : "#" + value;
@@ -871,6 +872,7 @@ async function loadSubleague(mode) {
         if (mode === "one-team") subleagueMessage("oneTeamDrafts",3,"No drafted NFL teams recorded.");
         subleagueCards(mode === "one-team" ? "oneTeamStats" : mode === "playoff" ? "playoffStats" : "predictionsStats", mode === "predictions" ? [["CORRECT PICKS","—"],["ALL-TIME ACCURACY","—"],["CHAMPIONSHIPS","0"],["PERFECT WEEKS","0"]] : [["AVERAGE FINISH","—"],["BEST FINISH","—"],["CHAMPIONSHIPS","0"],["POINTS FOR","—"]]);
         subleagueAchievements(mode === "one-team" ? "oneTeamAchievements" : mode === "playoff" ? "playoffAchievements" : "predictionsAchievements",[]);
+        if (mode === "predictions") await loadPredictionsWeekly();
         subleagueLoaded.add(mode);
         return;
       }
@@ -896,6 +898,7 @@ async function loadSubleague(mode) {
         renderRows("predictionsHistory",rows,[r=>r.year,r=>seasonName(r.team),r=>(Number(r.team.correct)||0)+" / "+(Number(r.team.totalGames)||0),r=>Number(r.team.totalGames) ? (100*(Number(r.team.correct)||0)/Number(r.team.totalGames)).toFixed(2)+"%" : "—",r=>Number(r.team.perfectWeeks)||0,r=>finish(r.rank)]);
       }
       subleagueAchievements(mode === "one-team" ? "oneTeamAchievements" : mode === "playoff" ? "playoffAchievements" : "predictionsAchievements",championYears);
+      if (mode === "predictions") await loadPredictionsWeekly();
       subleagueLoaded.add(mode);
     } catch (error) {
       subleagueMessage(historyID,columnCount,"Unable to load competition history: " + error.message);
@@ -903,6 +906,26 @@ async function loadSubleague(mode) {
   })();
   return subleaguePending[mode];
 }
+
+async function loadPredictionsWeekly() {
+  if (predictionsWeeklyLoaded) return;
+  subleagueMessage("predictionsWeeklyHistory",8,"Loading weekly predictions…");
+  try {
+    const response = await fetch(API_BASE + "?type=predictions-weekly&id=" + encodeURIComponent(franchiseID),{cache:"no-store"});
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    const data = await response.json();
+    if (!data.success || !Array.isArray(data.weeks)) throw new Error(data.error || "Invalid weekly response");
+    const rows = data.weeks;
+    if (!rows.length) subleagueMessage("predictionsWeeklyHistory",8,"No weekly prediction results recorded.");
+    else renderRows("predictionsWeeklyHistory",rows,[
+      r=>r.season,r=>"Week "+r.week,r=>r.correct,r=>r.wrong,
+      r=>r.accuracy == null ? "—" : Number(r.accuracy).toFixed(2)+"%",
+      r=>finish(r.weeklyRank),r=>r.weeklyWin ? "Yes" : "—",r=>r.perfectWeek ? "Yes" : "—"
+    ]);
+    predictionsWeeklyLoaded = true;
+  } catch(error) {subleagueMessage("predictionsWeeklyHistory",8,"Unable to load weekly predictions: " + error.message);}
+}
+
 // Load on first visit to each tab, including links using ?mode=...
 const originalShowCompetition = showCompetition;
 showCompetition = function(mode,updateURL=true) {
