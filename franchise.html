@@ -514,7 +514,7 @@ tr:last-child td {
 <div class="competition-panel" id="panel-predictions" role="tabpanel" aria-labelledby="tab-predictions" hidden>
   <section class="profile-section"><h2>Predictions League Overview</h2><p class="competition-intro">Correct picks, overall accuracy, championship history and season-by-season results.</p><div class="stat-grid" id="predictionsStats"></div></section>
   <section class="profile-section"><h2>Season History</h2><div class="table-wrap"><table><thead><tr><th>SEASON</th><th>NAME USED</th><th>CORRECT / TOTAL</th><th>ACCURACY</th><th>PERFECT WEEKS</th><th>FINISH</th></tr></thead><tbody id="predictionsHistory"><tr><td colspan="6" class="competition-placeholder">Historical data not connected yet.</td></tr></tbody></table></div></section>
-  <section class="profile-section"><h2>Weekly Prediction History</h2><p class="competition-intro">Weekly results across every Predictions Championship season. Missed picks count as incorrect.</p><div class="table-wrap"><table><thead><tr><th>SEASON</th><th>WEEK</th><th>CORRECT</th><th>WRONG</th><th>ACCURACY</th><th>WEEKLY RANK</th><th>WEEKLY WIN</th><th>PERFECT WEEK</th></tr></thead><tbody id="predictionsWeeklyHistory"><tr><td colspan="8" class="competition-placeholder">Select Predictions to load weekly results.</td></tr></tbody></table></div></section>
+  <section class="profile-section"><h2>All-Time Weekly Prediction History</h2><p class="competition-intro">Combined results for each NFL week across every Predictions Championship season. Missed picks count as incorrect.</p><div class="table-wrap"><table><thead><tr><th>WEEK</th><th>SEASONS</th><th>CORRECT</th><th>WRONG</th><th>ACCURACY</th><th>WEEKLY WINS</th><th>PERFECT WEEKS</th></tr></thead><tbody id="predictionsWeeklyHistory"><tr><td colspan="7" class="competition-placeholder">Select Predictions to load weekly results.</td></tr></tbody></table></div></section>
   <section class="profile-section"><h2>Predictions Achievements</h2><div id="predictionsAchievements" class="competition-placeholder">Loading achievements…</div></section>
 </div>
 
@@ -909,21 +909,38 @@ async function loadSubleague(mode) {
 
 async function loadPredictionsWeekly() {
   if (predictionsWeeklyLoaded) return;
-  subleagueMessage("predictionsWeeklyHistory",8,"Loading weekly predictions…");
+  subleagueMessage("predictionsWeeklyHistory",7,"Loading all-time weekly predictions…");
   try {
     const response = await fetch(API_BASE + "?type=predictions-weekly&id=" + encodeURIComponent(franchiseID),{cache:"no-store"});
     if (!response.ok) throw new Error("HTTP " + response.status);
     const data = await response.json();
     if (!data.success || !Array.isArray(data.weeks)) throw new Error(data.error || "Invalid weekly response");
-    const rows = data.weeks;
-    if (!rows.length) subleagueMessage("predictionsWeeklyHistory",8,"No weekly prediction results recorded.");
+
+    const byWeek = new Map();
+    for (const r of data.weeks) {
+      const week = Number(r.week);
+      if (!Number.isInteger(week) || week < 1 || week > 18) continue;
+      if (!byWeek.has(week)) byWeek.set(week, {week, seasons:new Set(), correct:0, wrong:0, weeklyWins:0, perfectWeeks:0});
+      const entry = byWeek.get(week);
+      entry.seasons.add(String(r.season));
+      entry.correct += Number(r.correct) || 0;
+      entry.wrong += Number(r.wrong) || 0;
+      if (r.weeklyWin === true || String(r.weeklyWin).toLowerCase() === "true") entry.weeklyWins++;
+      if (r.perfectWeek === true || String(r.perfectWeek).toLowerCase() === "true") entry.perfectWeeks++;
+    }
+    const rows = [...byWeek.values()].sort((a,b)=>a.week-b.week);
+    if (!rows.length) subleagueMessage("predictionsWeeklyHistory",7,"No weekly prediction results recorded.");
     else renderRows("predictionsWeeklyHistory",rows,[
-      r=>r.season,r=>"Week "+r.week,r=>r.correct,r=>r.wrong,
-      r=>r.accuracy == null ? "—" : Number(r.accuracy).toFixed(2)+"%",
-      r=>finish(r.weeklyRank),r=>r.weeklyWin ? "Yes" : "—",r=>r.perfectWeek ? "Yes" : "—"
+      r=>"Week "+r.week,
+      r=>r.seasons.size,
+      r=>r.correct,
+      r=>r.wrong,
+      r=>(r.correct+r.wrong) ? (100*r.correct/(r.correct+r.wrong)).toFixed(2)+"%" : "—",
+      r=>r.weeklyWins,
+      r=>r.perfectWeeks
     ]);
     predictionsWeeklyLoaded = true;
-  } catch(error) {subleagueMessage("predictionsWeeklyHistory",8,"Unable to load weekly predictions: " + error.message);}
+  } catch(error) {subleagueMessage("predictionsWeeklyHistory",7,"Unable to load weekly predictions: " + error.message);}
 }
 
 // Load on first visit to each tab, including links using ?mode=...
